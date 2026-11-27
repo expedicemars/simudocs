@@ -18,7 +18,7 @@ datasheets/
 │   ├── imu/            akcelerometry/gyroskopy
 │   └── vzdalenost/     ultrazvuk, IR
 ├── drivery-motoru/     H-můstky, stepper drivery
-├── mikrokontrolery/    Arduino Uno, ESP8266, USB-serial
+├── mikrokontrolery/    Arduino Uno, ESP32-S3, ESP8266, USB-serial
 ├── displeje/
 ├── napajeni/
 └── prevodniky-a-moduly/  ADC, relé, SD čtečka, Ethernet
@@ -43,12 +43,13 @@ datasheets/
 | HC-SR04 – ultrazvuk | druhá krabice | [senzory/vzdalenost/HC-SR04.pdf](senzory/vzdalenost/HC-SR04.pdf) |
 | IR-08H – IR překážka (+ menší varianta) | C2 | [senzory/vzdalenost/LM393_komparator_IR-08H.pdf](senzory/vzdalenost/LM393_komparator_IR-08H.pdf) (komparátor na desce; stejný čip mají i KY moduly mikrofonu) |
 | L293DNE | A5 | [drivery-motoru/L293D_TI.pdf](drivery-motoru/L293D_TI.pdf) |
-| L298N (LN298) | – | [drivery-motoru/L298N_ST.pdf](drivery-motoru/L298N_ST.pdf) |
+| L298N (LN298, nahrazený BTS7960B) | – | [drivery-motoru/L298N_ST.pdf](drivery-motoru/L298N_ST.pdf) |
 | DRV8825 | – | [drivery-motoru/DRV8825_TI.pdf](drivery-motoru/DRV8825_TI.pdf) |
 | StepStick (4×, červené) | F2 | [drivery-motoru/A4988_Allegro_StepStick.pdf](drivery-motoru/A4988_Allegro_StepStick.pdf) |
 | BTS7960B – H-můstek 43 A | – | [drivery-motoru/BTS7960_modul.pdf](drivery-motoru/BTS7960_modul.pdf) |
 | Arduino Uno (klon CH340) | – | [datasheet](mikrokontrolery/Arduino_Uno_R3_datasheet.pdf), [schéma](mikrokontrolery/Arduino_Uno_R3_schema.pdf), [ATmega328P](mikrokontrolery/ATmega328P_Microchip.pdf) |
-| ESP8266 NodeMCU v3 | – | [mikrokontrolery/ESP8266EX_Espressif.pdf](mikrokontrolery/ESP8266EX_Espressif.pdf) |
+| ESP32-S3 N16R8 (rover, nahrazuje ESP8266) | – | [čip](mikrokontrolery/ESP32-S3_Espressif.pdf), [modul WROOM-1](mikrokontrolery/ESP32-S3-WROOM-1_modul_Espressif.pdf) |
+| ESP8266 NodeMCU v3 (už se nepoužívá) | – | [mikrokontrolery/ESP8266EX_Espressif.pdf](mikrokontrolery/ESP8266EX_Espressif.pdf) |
 | HW-597 (USB „bootloader“) + USB klonů | A6 | [mikrokontrolery/CH340_USB-serial_WCH.pdf](mikrokontrolery/CH340_USB-serial_WCH.pdf) ⚠️ ověřit čip na desce |
 | OLED displej nfp13155-61AY | A4 | [displeje/SSD1306_OLED_radic.pdf](displeje/SSD1306_OLED_radic.pdf) ⚠️ předpoklad řadiče SSD1306 |
 | AMS1117 + YwRobot Power MB V2 | E1, CD5 | [napajeni/AMS1117_stabilizator.pdf](napajeni/AMS1117_stabilizator.pdf) |

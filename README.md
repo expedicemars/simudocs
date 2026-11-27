@@ -18,6 +18,8 @@ Web: <https://expedicemars.github.io/simudocs/>
 | Infrastruktura | `docs/infrastruktura/` | Přehled sítě (diagram) a stránka pro každý stroj |
 | Co dělat, když… | `docs/co-delat-kdyz/` | Proklikávací rozhodovací strom pro řešení problémů |
 | Pro správce | `docs/navody/` | Jak dokumentaci upravovat |
+| Experimenty | `experimenty/` | Návody Rover a Zavlažování, inventura robobedny, nákupní seznam |
+| Datasheety | `datasheets/`, `datasheets-experimenty/` | Datasheety všech součástek a výběr podle experimentů |
 
 ## Jak upravovat
 
