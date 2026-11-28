@@ -101,9 +101,9 @@ def pd_modul(doc, level=2, kam="na svorky B+ a B− H-můstků"):
                      "vpravo pohled shora (zelená svorkovnice, červený přepínač 1–3, konektor USB-C). "
                      "Zdroj fotografií: dratek.cz.", 6)
     doc.para("Výstupní napětí se volí trojicí přepínačů na červeném bloku. **Pro naše zařízení nastavte 12 V: "
-             "přepínače 1 a 2 do polohy ON, přepínač 3 do polohy OFF** (viz obrázek). Přepínače nastavujte vždy "
+             f"přepínače 1 a 2 do polohy ON, přepínač 3 do polohy OFF** (viz obr. {doc.fig_no + 1}). Přepínače nastavujte vždy "
              "při odpojené powerbance.")
     doc.figure(IMG["pd_prep"], "Nastavení přepínačů modulu USB-C PD. Zvýrazněný je řádek pro 12 V, které používáme.", 12)
     doc.note("**Před prvním připojením zátěže vždy změřte napětí na svorkovnici multimetrem** (bez připojené zátěže). "
-             "Musí být 12 V. Pokud naměříte jen 5 V, powerbanka nebo kabel nepodporují PD – použijte jiný kabel "
-             "nebo powerbanku. Pokud naměříte jiné napětí (9, 15 nebo 20 V), zkontrolujte přepínače a nic nepřipojujte.")
+             "Musí být 12 V. Pokud naměříte jen 5 V, zkuste jiný kabel USB-C – USB-C."
+             " Pokud naměříte jiné napětí (9, 15 nebo 20 V), zkontrolujte přepínače a nic nepřipojujte.")

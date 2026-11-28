@@ -119,9 +119,9 @@ obecne_zasady(d, level=2)
 
 d.h(2, "Napájení")
 d.para("Celé zavlažovací zařízení se napájí z **jedné powerbanky** přes **modul USB-C PD nastavený na 12 V** "
-       "(popis níže). Z 12 V se napájí krokový motor přes driver DRV8825, čerpadla přes H-můstky BTS7960B a přes pin "
+       "(viz podkapitola Modul USB-C PD). Z 12 V se napájí krokový motor přes driver DRV8825, čerpadla přes H-můstky BTS7960B a přes pin "
        "VIN i řídicí jednotka Arduino Uno. Logika H-můstků se napájí z pinu 5V Arduina.")
-d.para("Powerbanka musí podporovat **USB-C Power Delivery** s napětím 12 V. Modul dodá nejvýše 3 A, což na krokový "
+d.para("Modul dodá nejvýše 3 A, což na krokový "
        "motor a čerpadla spuštěná přes PWM stačí. Pokud se powerbanka při přetížení vypne, odpojte ji a znovu připojte. "
        "Dávejte pozor na polaritu (+12 V na kladnou sběrnici, GND na zápornou) a na zkrat výstupu modulu. "
        "Šetřete powerbanku a nenechávejte zařízení zbytečně zapnuté.")

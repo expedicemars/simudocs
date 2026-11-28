@@ -34,6 +34,9 @@ Datasheety součástek: [../datasheets-experimenty/](../datasheets-experimenty/R
 - Kapitola **Závěr**: rover má jezdit po Marsu a sbírat data. Ta se vyhodnotí v Excelu a odevzdává se **protokol v PDF nebo Wordu** s grafy jako obrázky, ne soubor Excel.
 
 **Zavlažování**
+- Z Napájení zmizela věta, že powerbanka musí podporovat USB-C PD (účastníci to nemají jak zjistit; napětí ověří multimetrem na modulu). Totéž u roveru.
+- Ve schématu zapojení (obr. 11) chyběla zem čerpadla 4, je doplněná.
+- H-můstek: stejné úpravy jako u roveru (bez L298N, obrázky číslem).
 - Napájí ho **jedna powerbanka přes modul USB-C PD nastavený na 12 V**. Síťový adaptér ani laboratorní zdroj nebude, takže odstavec o adaptérech a červený rámeček o výběru zdroje zmizely. Logiku H-můstků napájí 5 V z Arduina, Arduino jede přes VIN. Schéma má místo „zdroj 12 V“ powerbanku s PD modulem.
 - Stejná podkapitola o modulu USB-C PD jako u roveru.
 - Dřevěná deska je jeden kus a už se nezmiňuje záložní DRV8825.
@@ -48,6 +51,9 @@ Datasheety součástek: [../datasheets-experimenty/](../datasheets-experimenty/R
 - Připájet lišty k ESP32-S3.
 - **Ověřit na skutečném modulu USB-C PD, že 1 ON, 2 ON, 3 OFF dává 12 V.** Tabulka v návodech vychází z datasheetu čipu CH224K. Dratek tabulku nemá a různí výrobci desek ji mají zapojenou různě. Pokud to nesedí, opravit obrázek `schemata/pd_prepinace.png` a text v návodech.
 - Vyřešit napájení osciloskopu 9 V, protože síťový adaptér nebude. Návod teď píše jen „napájí se napětím 9 V“.
-- **Motory v zaseknutí (stall) mohou brát víc než 3 A, které powerbanka dodá.** V programu ESP32-S3 řešit softwarově: plynulý rozjezd (rampa PWM) a omezení střídy, případně vypnutí při zaseknutí. Jinak se powerbanka ochranou vypne.
+- **Program roveru – motory v zaseknutí (stall) berou víc než 3 A, které powerbanka dá, a ta se ochranou vypne.** V programu ESP32-S3:
+  - **PWM 15–20 kHz** (`ledcAttach(pin, 20000, 10)`), ne výchozích 500 Hz–1 kHz. Při nízké frekvenci omezení střídy snižuje jen průměrný proud, v každém pulzu teče plný proud zaseknutého motoru. Při 15–20 kHz proud vyhladí indukčnost vinutí (jako u buck měniče) a omezení střídy sníží i špičkový proud z 12 V.
+  - **Omezit maximální střídu** na 60–75 %.
+  - **Plynulý rozjezd:** PWM zvyšovat po rampě 200–300 ms při každém rozjezdu i změně směru. Nikdy neskákat z 0 na plný výkon ani přímo z dopředu na dozadu (otáčení na místě jako tank je na proudové špičky nejhorší) – nejdřív rampou na 0, pak rampou opačným směrem.
 - Doplnit text kapitoly Ovládání podle skutečného řešení přes MQTT.
 - Doplnit do inventury změny z cloudové verze tabulky. Tahle verze vychází z exportu z 27. 11. 2026.

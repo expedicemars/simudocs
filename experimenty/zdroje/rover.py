@@ -77,7 +77,7 @@ d.para("Rover napájejí **dvě powerbanky**:")
 d.bullets([
     "**Powerbanka pro elektroniku (powerbanka 2)** napájí napětím 5 V oba mikrokontroléry: ESP32-S3 kabelem "
     "z výstupu USB-C a Arduino Uno z druhého výstupu USB-A kabelem USB-A – USB-B (běžný modrý kabel k Arduinu).",
-    "**Powerbanka pro motory** musí podporovat rychlonabíjení **USB-C Power Delivery (PD)**. Připojuje se kabelem "
+    "**Powerbanka pro motory (powerbanka 1)** se připojuje kabelem "
     "USB-C – USB-C do malého modulu USB-C PD, který si od powerbanky vyžádá napětí **12 V** a přivede ho na svorky "
     "B+ a B− obou H-můstků.",
 ])

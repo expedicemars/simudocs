@@ -48,6 +48,9 @@ s.wire([P1["+"], (200, P1["+"][1]), (200, B1["M+"][1]), B1["M+"]], C["red"], wid
 s.wire([P2["+"], (240, P2["+"][1]), (240, B1["M−"][1]), B1["M−"]], C["red"], width=4)
 s.wire([P3["+"], (200, P3["+"][1]), (200, B2["M+"][1]), B2["M+"]], C["red"], width=4)
 s.wire([P4["+"], (240, P4["+"][1]), (240, B2["M−"][1]), B2["M−"]], C["red"], width=4)
+# záporné vodiče všech čerpadel na zem: svislá větev GND vede až k nejnižšímu čerpadlu
+low = max(p["-"][1] for p in (P1, P2, P3, P4))
+s.wire([(bx_g, B2["B−"][1]), (bx_g, low)], C["black"])
 for p in (P1, P2, P3, P4):
     s.wire([p["-"], (bx_g, p["-"][1])], C["black"], width=4)
     s.dot(bx_g, p["-"][1], C["black"], r=5)
