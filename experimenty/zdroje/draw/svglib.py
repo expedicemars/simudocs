@@ -17,8 +17,9 @@ def esc(s):
 
 
 class Svg:
-    def __init__(self, w, h, grid=True):
+    def __init__(self, w, h, grid=True, fs=1.0):
         self.w, self.h = w, h
+        self.fs = fs     # zvětšení všech písem (kvůli čitelnosti po vytištění)
         self.back = []   # pozadí
         self.wires = []  # vodiče (pod moduly kvůli přehlednosti? ne – nad)
         self.items = []  # moduly
@@ -34,6 +35,7 @@ class Svg:
 
     # ---------- základní prvky ----------
     def text(self, x, y, s, size=14, fill="#222", anchor="middle", weight="normal", family=FONT, layer="top", rotate=None, italic=False):
+        size = round(size * self.fs, 1)
         tr = f' transform="rotate({rotate} {x} {y})"' if rotate else ""
         st = ' font-style="italic"' if italic else ""
         el = (f'<text x="{x}" y="{y}" font-family="{family}" font-size="{size}" fill="{fill}" '
@@ -61,9 +63,10 @@ class Svg:
         self.top.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{color}" stroke="#fff" stroke-width="1.5"/>')
 
     def label(self, x, y, s, color="#222", size=13, anchor="middle", bg="#ffffff"):
-        w = len(str(s)) * size * 0.58 + 10
+        fsz = size * self.fs
+        w = len(str(s)) * fsz * 0.58 + 10
         x0 = x - w / 2 if anchor == "middle" else (x if anchor == "start" else x - w)
-        self.top.append(f'<rect x="{x0}" y="{y - size * 0.75}" width="{w}" height="{size * 1.5}" rx="4" fill="{bg}" fill-opacity="0.92" stroke="{color}" stroke-width="1.2"/>')
+        self.top.append(f'<rect x="{x0}" y="{y - fsz * 0.75}" width="{w}" height="{fsz * 1.5}" rx="4" fill="{bg}" fill-opacity="0.92" stroke="{color}" stroke-width="1.2"/>')
         tx = x if anchor == "middle" else (x0 + 5 if anchor == "start" else x - 5)
         self.text(tx, y + 1, s, size=size, fill=color, anchor=anchor, weight="bold")
 
@@ -72,7 +75,7 @@ class Svg:
         """Pin = zlatá ploška; popisek dovnitř modulu."""
         self.items.append(f'<rect x="{x - 5}" y="{y - 5}" width="10" height="10" rx="2" fill="#2b2b2b"/>')
         self.items.append(f'<circle cx="{x}" cy="{y}" r="3.2" fill="{color}"/>')
-        off = 12
+        off = 12 * max(1.0, self.fs * 0.9)
         if side == "left":
             tx, anc, rot = x + off, "start", None
         elif side == "right":
@@ -87,17 +90,18 @@ class Svg:
         if side == "bottom":
             ty = y - off
         if highlight:
-            w = len(name) * size * 0.62 + 6
+            hs = size * self.fs
+            w = len(name) * hs * 0.62 + 6
             if side in ("left", "right"):
                 hx = tx - 3 if anc == "start" else tx - w + 3
-                self.items.append(f'<rect x="{hx}" y="{y - size * 0.72}" width="{w}" height="{size * 1.44}" rx="3" fill="{highlight}"/>')
+                self.items.append(f'<rect x="{hx}" y="{y - hs * 0.72}" width="{w}" height="{hs * 1.44}" rx="3" fill="{highlight}"/>')
             else:
                 hy = ty - 3 if side == "bottom" else ty - w + 3
                 if side == "bottom":
                     hy = ty - w + 3
                 else:
                     hy = ty - 3
-                self.items.append(f'<rect x="{x - size * 0.72}" y="{hy}" width="{size * 1.44}" height="{w}" rx="3" fill="{highlight}"/>')
+                self.items.append(f'<rect x="{x - hs * 0.72}" y="{hy}" width="{hs * 1.44}" height="{w}" rx="3" fill="{highlight}"/>')
         self.text(tx, ty, name, size=size, fill=lab_color, anchor=anc, weight="bold", family=FONT, layer="items", rotate=rot)
         return (x, y)
 
@@ -233,7 +237,8 @@ def esp32s3(s, x, y, w=210, pitch=28, highlight=None, gpio_prefix=True, notes=No
     s.text(x + w / 2, y + 122, "N16R8", size=12, fill="#343a40", layer="items")
     # RGB LED
     s.rect(x + w / 2 - 9, y + 200, 18, 18, "#f8f9fa", rx=3)
-    s.text(x + w / 2, y + 230, "RGB LED (48)", size=10, fill="#adb5bd", layer="items")
+    if s.fs <= 1.0:  # při zvětšeném písmu by popisek zasahoval do řádku pinů
+        s.text(x + w / 2, y + 230, "RGB LED (48)", size=10, fill="#adb5bd", layer="items")
     # USB-C
     for i, lab in enumerate(["COM", "USB"]):
         ux = x + 30 + i * (w - 90)

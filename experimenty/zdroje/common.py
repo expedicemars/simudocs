@@ -56,7 +56,7 @@ def obecne_zasady(doc, level=2):
         "**Svorkovnice:** šroubky ve svorkovnicích dotahujte pořádně, ať elektronika nepřestane fungovat kvůli "
         "uvolněnému kontaktu – ale ne přehnaně, ať nestrhnete závit.",
     ])
-    doc.para("Propojení dírek na nepájivém kontaktním poli je znázorněné na obrázku níže. Na obou okrajích jsou "
+    doc.para(f"Propojení dírek na nepájivém kontaktním poli je znázorněné na obr. {doc.fig_no + 1}. Na obou okrajích jsou "
              "dírky propojené podélně (červená a modrá řada) – používají se pro přívod napájení, kladného (+) a záporného (−) "
              "vodiče. Střední část je rozdělená na dvě samostatné poloviny. V každé polovině jsou vodivě propojené dírky "
              "v jednom sloupci (ABCDE, resp. FGHIJ), jednotlivé sloupce (1 až 30) jsou od sebe navzájem oddělené. "
@@ -72,8 +72,7 @@ def bts_popis(doc, level=2):
              "podle slabých logických signálů z mikrokontroléru spíná velký proud do motoru.")
     doc.para("V experimentu používáte modul **BTS7960B** (někdy označovaný IBT-2). Modul obsahuje dva výkonové "
              "polomůstky BTN7960, které dohromady tvoří **jeden** H-můstek s proudem až 43 A. Jeden modul tedy řídí "
-             "jeden motor nebo jednu skupinu motorů zapojených paralelně (oproti dřívějšímu L298N, který měl "
-             "v jednom pouzdře H-můstky dva). Na modulu je velký chladič – za provozu se může zahřát, nezakrývejte ho.")
+             "jeden motor nebo jednu skupinu motorů zapojených paralelně. Na modulu je velký chladič – za provozu se může zahřát, nezakrývejte ho.")
     doc.para("**Silová část:** napětí pro motory se přivádí na svorky **B+** a **B−** a musí být v rozsahu **6–27 V** "
              "(při nižším napětí se můstek vypne ochranou proti podpětí). Motor se připojuje na svorky **M+** a **M−**.")
     doc.para("**Logická část** se napájí přes pin **VCC** (3,3–5 V) a **GND** a ovládá se piny:")

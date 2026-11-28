@@ -10,10 +10,16 @@ pm = json.load(open(pagemap)) if pagemap != "-" else {}
 d = Doc(template, "Rover")
 d.toc(pm)
 
+
+def nxt(k=1):
+    """Číslo k-tého následujícího obrázku (pro odkazy „obr. N“ v textu)."""
+    return d.fig_no + k
+
+
 # ------------------------------------------------------------------ Úvod
 d.h(1, "Úvod")
 d.para("Vaším cílem je sestavit kolový rover (robotické vozidlo na kolech), který vypustíte na povrch Marsu. "
-       "Pohyb roveru budete ovládat přes webové rozhraní, které rover vytvoří ve vlastní WiFi síti. Zároveň budete "
+       "Rover budete řídit ze skafandru, při testování v lodi také z iPadu. Zároveň budete "
        "pomocí několika senzorů měřit teplotu, vlhkost, atmosférický tlak, přítomnost silného magnetického pole "
        "a relativní intenzitu osvětlení. Naměřené údaje se ukládají na paměťovou kartu, následně je převedete do grafů "
        "a vyhodnotíte, jaké podmínky na povrchu panují. Výsledky porovnáte s údaji naměřenými v kosmické lodi "
@@ -35,13 +41,13 @@ d.para("U kolového podvozku dbejte na důkladnou geometrii konstrukce, protože
        "si ověřte ovládání motorů a stabilitu konstrukce při prudkém otáčení, při jízdě po různých površích a při "
        "překonávání překážek. Testy proveďte tak, aby se minimalizovalo riziko, že rover navždy zůstane na povrchu Marsu.")
 d.para("Rover pohánějí **čtyři stejnosměrné motory s převodovkou 25GA-370 (12 V)**. Motory pevně přišroubujte "
-       "k podvozku pomocí držáků a kola zajistěte na hřídeli šroubkem v náboji. Na obrázku níže je pro inspiraci "
-       "otestovaný prototyp kolového podvozku z dřívějška – není nijak zvlášť vyztužený (i geometrie by se dala "
-       "vylepšit) a je osazený ještě původními žlutými motory a jinými moduly než letos.")
-d.figure(IMG["podvozek"], "Ukázka funkčního podvozku (starší prototyp s původními motory a moduly).", 10)
+       "k podvozku pomocí držáků a kola pevně připevněte na hřídele motorů. Na obr. " + str(nxt()) + " je pro inspiraci "
+       "otestovaný kolový podvozek z dřívějška – není nijak zvlášť vyztužený (i geometrie by se dala vylepšit) "
+       "a je osazený jinou verzí motorů (žluté motory TT) a jinými moduly než letos.")
+d.figure(IMG["podvozek"], "Ukázka funkčního podvozku z dřívějška s jinou verzí motorů a modulů – pro inspiraci.", 10)
 d.para("Na mechanickou konstrukci dále připevníte elektroniku a senzory, které jsou popsané v kapitole 2. "
        "Na roveru je potřeba umístit **dvě powerbanky** (jedna napájí motory, druhá elektroniku), mikrokontrolér "
-       "**ESP32-S3** pro ovládání roveru přes WiFi, mikrokontrolér **Arduino Uno** pro zpracování údajů ze senzorů, "
+       "**ESP32-S3** pro ovládání roveru, mikrokontrolér **Arduino Uno** pro zpracování údajů ze senzorů, "
        "senzory, **dva H-můstky BTS7960B** a **čtyři motory**.")
 
 # ------------------------------------------------------------------ 2. Elektronika
@@ -50,17 +56,18 @@ d.para("Při zapojování elektroniky dávejte extrémní pozor a zapojujte jedn
        "Hrozí riziko, že nevhodným připojením nebo upevněním zkratujete powerbanku nebo zničíte jednotlivé moduly "
        "a senzory. Při zapojování na nepájivém kontaktním poli mějte na paměti vzájemné propojení dírek, aby nedošlo "
        "k nežádoucímu zkratu.")
-d.para("Celé elektronické zapojení je rozdělené do dvou samostatných obvodů. První obvod (obrázek níže) zajišťuje "
-       "pohyb roveru a komunikaci přes WiFi: mikrokontrolér ESP32-S3 ovládá dva H-můstky BTS7960B, každý z nich řídí "
+d.para("Celé elektronické zapojení je rozdělené do dvou samostatných obvodů. První obvod (obr. " + str(nxt()) + ") "
+       "zajišťuje pohyb roveru a bezdrátovou komunikaci: mikrokontrolér ESP32-S3 ovládá dva H-můstky BTS7960B, každý z nich řídí "
        "dva motory na jedné straně roveru. Motory jsou napájené 12 V z powerbanky přes modul USB-C PD.")
 d.figure(IMG["rover_pohon"], "Schéma obvodu pro ovládání roveru – ESP32-S3, H-můstky BTS7960B, motory a napájení. "
          "Každá čára ve schématu znamená jeden vodič.", 16)
-d.para("Druhý obvod (obrázek níže) zajišťuje zpracování údajů ze senzorů a jejich zápis na paměťovou kartu. "
-       "Senzory jsou připojené k Arduinu Uno. Napájecí lišty v horní části schématu odpovídají okrajovým řadám "
-       "nepájivého pole.")
+d.para("Druhý obvod (obr. " + str(nxt()) + ") zajišťuje zpracování údajů ze senzorů a jejich zápis na paměťovou "
+       "kartu. Senzory jsou připojené k Arduinu Uno, senzor tlaku BMP280 přes převodník logických úrovní. Napájecí "
+       "lišty (GND, 5 V, 3,3 V) odpovídají okrajovým řadám nepájivého pole a napájí je Arduino. Arduino je napájené "
+       "z powerbanky 2 kabelem USB-A – USB-B.")
 d.figure(IMG["rover_senzory"], "Schéma zapojení senzorů a modulu microSD karty k Arduinu Uno. "
          "Každá čára ve schématu znamená jeden vodič.", 16)
-d.para("Následující podkapitoly popisují jednotlivé části podrobněji. Při zapojování se vždy držte obou schémat výše. "
+d.para("Následující podkapitoly popisují jednotlivé části podrobněji. Při zapojování se vždy držte obr. 2 a 3. "
        "Oba obvody jsou samostatné – každý mikrokontrolér je napájený přes vlastní USB kabel.")
 
 obecne_zasady(d, level=2)
@@ -68,24 +75,25 @@ obecne_zasady(d, level=2)
 d.h(2, "Napájení")
 d.para("Rover napájejí **dvě powerbanky**:")
 d.bullets([
-    "**Powerbanka pro elektroniku** napájí přes USB kabely mikrokontroléry ESP32-S3 a Arduino Uno napětím 5 V.",
+    "**Powerbanka pro elektroniku (powerbanka 2)** napájí napětím 5 V oba mikrokontroléry: ESP32-S3 kabelem "
+    "z výstupu USB-C a Arduino Uno z druhého výstupu USB-A kabelem USB-A – USB-B (běžný modrý kabel k Arduinu).",
     "**Powerbanka pro motory** musí podporovat rychlonabíjení **USB-C Power Delivery (PD)**. Připojuje se kabelem "
     "USB-C – USB-C do malého modulu USB-C PD, který si od powerbanky vyžádá napětí **12 V** a přivede ho na svorky "
     "B+ a B− obou H-můstků.",
 ])
-d.para("Pokud powerbanka nebo kabel PD nepodporují, zůstane na výstupu modulu jen 5 V – motory se pak budou točit "
-       "asi 2,5× pomaleji a s menší silou. Pokud se rover zasekne, motory odebírají velký proud a powerbanka se může "
+d.para("Powerbanka dodá nejvýše 3 A. Pokud se rover zasekne, motory odebírají velký proud a powerbanka se může "
        "ochranou vypnout; v takovém případě ji odpojte a znovu připojte.")
 d.para("Šetřete powerbanky a nenechávejte zařízení zbytečně zapnuté, když ho nepoužíváte. Dávejte pozor, aby "
        "nedošlo ke zkratu výstupu modulu USB-C PD.")
 pd_modul(d, level=3)
 
 d.h(2, "Řídicí jednotky")
-d.para("Mozkem roveru jsou dva mikrokontroléry: **ESP32-S3** a **Arduino Uno**. ESP32-S3 vytváří vlastní WiFi síť "
-       "a podle příkazů z webového rozhraní ovládá motory přes H-můstky. Arduino Uno zpracovává signály ze senzorů "
-       "a ukládá naměřené údaje na microSD kartu. Oba mikrokontroléry jsou napájené z powerbanky 5 V přes USB konektor "
-       "(ESP32-S3 přes USB-C, Arduino Uno přes USB-B). Každý mikrokontrolér má samostatný obvod nezávislý na druhém. "
-       "Popis pinů obou desek je na obrázcích níže.")
+d.para("Mozkem roveru jsou dva mikrokontroléry: **ESP32-S3** a **Arduino Uno**. ESP32-S3 přijímá bezdrátově příkazy "
+       "k jízdě a podle nich ovládá motory přes H-můstky. Rover lze **řídit ze skafandru** během výstupu na povrch, "
+       "při testování v lodi také **z iPadu** (viz kapitola Ovládání). Arduino Uno zpracovává signály ze senzorů "
+       "a ukládá naměřené údaje na microSD kartu. Oba mikrokontroléry jsou napájené z powerbanky 2 (ESP32-S3 přes "
+       "USB-C, Arduino Uno přes USB-B). Každý mikrokontrolér má samostatný obvod nezávislý na druhém. "
+       "Popis pinů obou desek je na obr. " + str(nxt()) + " a " + str(nxt(2)) + ".")
 d.note("**Pozor:** ESP32-S3 pracuje s logickou úrovní **3,3 V**. Na jeho piny nikdy nepřivádějte 5 V – zničili byste ho. "
        "Program do ESP32-S3 nahrávejte přes USB-C konektor označený COM.")
 d.figure(IMG["esp32"], "Rozložení pinů vývojového modulu ESP32-S3 (N16R8). Barevně jsou zvýrazněné piny "
@@ -113,11 +121,15 @@ d.table_caption("Logika ovládání motorů – vstupy H-můstků (1 = PWM sign�
                 "závisí na tom, jak jsou připojené vodiče motorů.")
 
 d.h(2, "Ovládání")
-d.para("Ovládání roveru zajišťuje mikrokontrolér ESP32-S3, který vytváří vlastní WiFi síť (SSID: ExpediceMarsRover). "
-       "Na IP adrese 192.168.4.1 pak vytvoří webové rozhraní pro ovládání roveru (obrázek níže). Pomocí iPadu se připojte "
-       "k této WiFi síti a ve webovém prohlížeči otevřete uvedenou adresu – přes webové rozhraní pak budete ovládat motory "
-       "roveru. Pokud se spojení nenaváže, připojení a načtení stránky opakujte.")
-d.figure(IMG["web"], "Webové rozhraní pro ovládání roveru na dálku.", 8)
+d.para("Ovládání roveru zajišťuje mikrokontrolér ESP32-S3. Rover lze řídit dvěma způsoby:")
+d.bullets([
+    "**Ze skafandru** – při výstupu na povrch Marsu posílá ovladač skafandru příkazy k jízdě přes server MQTT "
+    "stanice a ESP32-S3 je převádí na signály pro H-můstky.",
+    "**Z iPadu** – pro testování v lodi. ESP32-S3 vytváří webové rozhraní pro ovládání roveru (obr. " + str(nxt()) + "). "
+    "Připojte iPad k WiFi síti roveru (SSID: ExpediceMarsRover), ve webovém prohlížeči otevřete adresu 192.168.4.1 "
+    "a ovládejte motory tlačítky. Pokud se spojení nenaváže, připojení a načtení stránky opakujte.",
+])
+d.figure(IMG["web"], "Webové rozhraní pro ovládání roveru z iPadu.", 8)
 d.para("Ovládání je založené na načítání adresy s parametrem, podle kterého ESP32-S3 nastaví H-můstky. Rychlost "
        "a odezva řízení závisí na načtení stránky, zpracování a přijetí parametru. To může způsobit časové zpoždění "
        "nebo nepřijetí příkazu. V takovém případě volbu směru zopakujte.")
@@ -127,7 +139,7 @@ d.para("K získání informací o okolním světě potřebujete senzory. Ty pře
        "které lze následně snadno zpracovat. Údaje ze senzorů zpracovává Arduino Uno. Senzory je potřeba zapojit "
        "přesně podle schématu, protože v programu jsou pro ně pevně nastavené piny.")
 d.para("K dispozici máte fotorezistor PGM5549, Hallův senzor TLE4905L, modul BMP280 měřící atmosférický tlak "
-       "a teplotu a senzor AM2302 měřící teplotu a vlhkost. Podrobnější popis jednotlivých senzorů je v následujících "
+       "a teplotu (připojuje se přes převodník logických úrovní) a senzor AM2302 měřící teplotu a vlhkost. Podrobnější popis jednotlivých senzorů je v následujících "
        "podkapitolách. Potřebnou dokumentaci najdete na notebooku k roveru ve složce Rover/Datasheets.")
 
 d.h(3, "Fotorezistor")
@@ -158,11 +170,20 @@ d.para("Senzor atmosférického tlaku představuje samostatný modul **BMP280** 
        "s mikrokontrolérem přes sběrnici I²C. V programu je zahrnutá knihovna, která naměřené údaje zpracovává. "
        "Výstupem je hodnota statického atmosférického tlaku v hektopascalech (hPa) a teplota. Program také přepočítává "
        "tlak na nadmořskou výšku – vychází přitom z tlaku 1013,25 hPa na hladině moře.")
-d.note("**Pozor:** modul BMP280 je určený pro napájení **3,3 V**. Pin VCC připojte na pin 3.3V Arduina, "
-       "**ne na 5 V** – vyšší napětí by senzor zničilo.")
-d.para("Pin **VCC** připojte na 3,3 V, **GND** na zem, **SCL** na pin SCL (A5) a **SDA** na pin SDA (A4). "
-       "Pin **CSB** připojte na 3,3 V (zvolí komunikaci I²C) a pin **SDO** na GND (I²C adresa 0x76).")
+d.note("**Pozor:** modul BMP280 pracuje s napětím **3,3 V** – napájení i datové vodiče. Arduino Uno ale používá "
+       "logickou úroveň **5 V**, proto se BMP280 připojuje přes **převodník logických úrovní**. Pin VCC připojte "
+       "na 3,3 V, **nikdy ne na 5 V**, a vodiče SCL a SDA nikdy nespojujte s Arduinem napřímo.")
+d.para("Pin **VCC** připojte na 3,3 V, **GND** na zem, pin **CSB** na 3,3 V (zvolí komunikaci I²C) a pin **SDO** "
+       "na GND (I²C adresa 0x76). Piny **SCL** a **SDA** připojte přes převodník úrovní – viz níže.")
 d.figure(IMG["bmp280"], "Modul senzoru atmosférického tlaku BMP280.", 7)
+d.para("**Převodník logických úrovní** (obousměrný, 4 kanály) převádí signály mezi stranou 3,3 V (piny **LV**) "
+       "a stranou 5 V (piny **HV**). Každý kanál propojuje pin LVx s pinem HVx. Zapojte ho takto (obr. 3):")
+d.bullets([
+    "**LV** na 3,3 V, **HV** na 5 V, **GND** na zem (stačí jeden z pinů GND, uvnitř jsou propojené).",
+    "**SCL** BMP280 na **LV3**, **HV3** na pin **SCL** Arduina (A5).",
+    "**SDA** BMP280 na **LV4**, **HV4** na pin **SDA** Arduina (A4).",
+    "Kanály 1 a 2 (LV1/HV1, LV2/HV2) zůstanou nezapojené.",
+])
 
 d.h(3, "Senzor teploty a vlhkosti")
 d.para("K měření teploty a vlhkosti vzduchu slouží senzor **AM2302** (tento název je napsaný na jeho pouzdře). "
@@ -196,17 +217,17 @@ d.para("Po získání údajů z microSD karty přes USB čtečku vložte naměř
 
 # ------------------------------------------------------------------ Závěr
 d.h(1, "Závěr", new_page=True)
-d.para("Z tohoto experimentu **nepíšete klasický protokol**. Vaším úkolem je rover zprovoznit a použít ho "
-       "k průzkumu:")
+d.para("Vaším úkolem je rover zprovoznit, použít ho k průzkumu povrchu a výsledky zpracovat do protokolu:")
 d.bullets([
     "Sestavte rover, zapojte elektroniku, nahrajte programy a ověřte, že ho ovládáte na dálku přes WiFi.",
     "Vyjeďte s roverem na povrch Marsu a během jízdy sbírejte data ze všech senzorů na microSD kartu. "
     "Poznamenejte si, kde a kdy jste měřili.",
-    "Data přeneste do notebooku a vyhodnoťte je v Excelu: vytvořte tabulku se všemi naměřenými údaji a grafy "
-    "průběhu teploty, vlhkosti, tlaku a intenzity světla.",
+    "Data přeneste do notebooku a vyhodnoťte je v Excelu: vytvořte grafy průběhu teploty, vlhkosti, tlaku "
+    "a intenzity světla.",
     "Výsledky krátce okomentujte: jsou naměřené hodnoty reálné, odpovídají tabulkovým hodnotám a měřením "
     "na stanici? Čím mohou být ovlivněné?",
 ], numbered=True)
-d.para("Odevzdáváte **soubor Excel s tabulkou, grafy a komentářem**.")
+d.para("Odevzdáváte **protokol ve formátu PDF nebo Word**, stejně jako u ostatních experimentů. Grafy do něj vložte "
+       "jako obrázky (snímky obrazovky z Excelu) a doplňte je komentářem. **Celý soubor Excel neodevzdávejte.**")
 
 d.save(out)

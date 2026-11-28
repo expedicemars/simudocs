@@ -2,7 +2,7 @@ import sys
 sys.path.insert(0, sys.argv[1])
 from svglib import *
 
-s = Svg(1500, 1060)
+s = Svg(1500, 1090, fs=1.35)
 HL = {"GPIO4": "#e9c400", "GPIO5": "#2b9348", "GPIO6": "#1d6fd6", "GPIO7": "#8e44ad", "3V3": "#f08c00", "GND": "#555"}
 
 # ---- powerbanka pro motory + PD modul ----
@@ -16,9 +16,9 @@ s.text(365, 82, "nastaveno 12 V", size=11, fill="#dbe4ff", layer="items")
 s.rect(286, 60, 20, 30, "#adb5bd", stroke="#495057", rx=6)
 pd_plus = (430, 58)
 pd_minus = (430, 92)
-for p, n, c in ((pd_plus, "+12V", "#d62828"), (pd_minus, "GND", "#222")):
+for p, n, c, dy in ((pd_plus, "+12V", "#d62828", -16), (pd_minus, "GND", "#222", 18)):
     s.circle(p[0], p[1], 5, "#c9a227", stroke="#495057", sw=1)
-    s.text(p[0] + 10, p[1] - 12, n, size=11, fill=c, weight="bold", anchor="start", layer="items")
+    s.text(p[0] + 4, p[1] + dy, n, size=10, fill=c, weight="bold", anchor="start", layer="items")
 s.wire([(220, 75), (286, 75)], "#495057", width=9)  # USB-C kabel
 
 # ---- H-můstky ----
@@ -86,9 +86,11 @@ s.wire([R["GND"], (960, R["GND"][1])], C["black"], width=4)
 s.dot(960, R["GND"][1], C["black"], r=5)
 
 # ---- powerbanka 2 pro elektroniku ----
-s.rect(1150, 965, 190, 80, "#343a40", stroke="#111", rx=14)
-s.text(1245, 993, "POWERBANKA 2", size=15, fill="#fff", weight="bold", layer="items")
-s.text(1245, 1019, "elektronika 5 V", size=12, fill="#ced4da", layer="items")
+s.rect(1110, 965, 270, 112, "#343a40", stroke="#111", rx=14)
+s.text(1245, 990, "POWERBANKA 2", size=15, fill="#fff", weight="bold", layer="items")
+s.text(1245, 1016, "elektronika 5 V", size=12, fill="#ced4da", layer="items")
+s.text(1245, 1042, "USB-C → ESP32-S3", size=10, fill="#ced4da", layer="items")
+s.text(1245, 1062, "USB-A → Arduino (obr. 3)", size=10, fill="#ced4da", layer="items")
 s.wire([(1225, 965), (1225, 100 + eh + 12)], "#495057", width=9)
 
 # popisky

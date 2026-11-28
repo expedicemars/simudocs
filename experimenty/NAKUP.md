@@ -19,11 +19,12 @@ takže po nákupu stačí v Seznamu přepnout stav na „Máme“.
 | Rover | Sada fotorezistorů 70 ks (obsahuje GL5549) | 1 | 269 Kč | 269 Kč | [dratek 121122](https://dratek.cz/arduino/121122-sada-rezistoru-1-2w-1-1r2-1m-ohm-500-kusu-3.html) |
 | Rover | Čtečka microSD karet (modul) | 1 | 24 Kč | 24 Kč | [dratek 993](https://dratek.cz/arduino/993-ctecka-microsd-karet.html) |
 | Rover | USB čtečka microSD (do notebooku) | 1 | 12 Kč | 12 Kč | [dratek 1364](https://dratek.cz/arduino-platforma/1364-usb-2.0-micro-sd-ctecka-pametovych-karet.html) |
+| Rover | Převodník logických úrovní 3,3 V ↔ 5 V, 4 kanály (pro BMP280; připájet lišty) | 1 | 14 Kč | 14 Kč | [dratek 1481](https://dratek.cz/arduino-platforma/1481-iic-i2c-5v-na-3.3v-obousmerny-prevodnik-logicke-urovne.html) |
 | Zavlažování | Mini čerpadlo (máme 3, potřeba 4) | 1 | 33 Kč | 33 Kč | [dratek 1271](https://dratek.cz/arduino-platforma/1271-eses-mini-cerpadlo.html) |
 | Zavlažování | DRV8825 driver krokového motoru (1 + 1 záloha) | 2 | 93 Kč | 186 Kč | [dratek 1025](https://dratek.cz/arduino/1025-ramps1.4-drv8825-driver-pro-krokove-motory.html) |
 | Oba | Dupont kabely M-F 40× 10 cm | 1 | 32 Kč | 32 Kč | [dratek 1560](https://dratek.cz/arduino-platforma/1560-10cm-dupont-m-f-kabely-barevne-40-zil-samec-samice.html) |
 | Oba | Dupont kabely M-M 40× 10 cm | 1 | 34 Kč | 34 Kč | [dratek 1562](https://dratek.cz/arduino/1562-10cm-dupont-m-m-kabely-barevne-40-zil-samec-samec.html) |
-| | **Celkem** | | | **2 961 Kč** | |
+| | **Celkem** | | | **2 975 Kč** | |
 
 Poznámky:
 

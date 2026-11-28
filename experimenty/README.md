@@ -23,10 +23,15 @@ Datasheety součástek: [../datasheets-experimenty/](../datasheets-experimenty/R
 - ESP8266 nahradil **ESP32-S3 N16R8**. Je v něm nový obrázek rozložení pinů, logika 3,3 V a deska „ESP32S3 Dev Module“.
 - Pohon tvoří **4× motor 25GA-370 12 V** a 2× BTS7960B (každý řídí jednu stranu, zatáčí se jako tank). Napájí ho powerbanka s **USB-C PD** přes modul nastavený na 12 V. Elektroniku napájí druhá powerbanka.
 - BMP180 nahradil **BMP280** (fialový modul, **napájení 3,3 V**). Popis všech senzorů je upravený podle skutečného zapojení (piny, pull-up rezistory).
-- Fotka podvozku je označená jako starší prototyp.
+- Fotka podvozku je jen pro inspiraci (jiná verze motorů). Zmizela věta o šroubku v náboji a poznámka o 2,5× pomalejších motorech.
+- Obrázky se v textu odkazují číslem („obr. N“) místo „obrázek níže“.
+- **BMP280 se připojuje přes převodník logických úrovní** (Dratek 1481, LV 3,3 V ↔ HV 5 V, SCL/SDA přes kanály 3 a 4). Je v obr. 3, v textu, v inventuře i v nákupu.
+- Obr. 2 a 3 mají větší písmo. Obr. 3 je překreslený s méně křížícími se vodiči a ukazuje napájení Arduina z powerbanky 2 kabelem USB-A – USB-B.
+- Rover se řídí **ze skafandru přes server MQTT**, při testování z iPadu. Popis v kapitole Ovládání je zatím obecný, podrobnosti doplní Jirka.
+- H-můstek se už neporovnává s L298N (týká se i zavlažování).
 - Odstraněná věta, že programy jsou v mikrokontrolérech už nahrané. Programy si nahrávají sami.
 - Nová podkapitola **Modul USB-C PD – nastavení napětí** s fotkami z Dratku a nastavením přepínačů pro 12 V.
-- Nová kapitola **Závěr**: protokol se nepíše. Rover má jezdit po Marsu, sbírat data a ta se vyhodnotí v Excelu (tabulka, grafy, komentář).
+- Kapitola **Závěr**: rover má jezdit po Marsu a sbírat data. Ta se vyhodnotí v Excelu a odevzdává se **protokol v PDF nebo Wordu** s grafy jako obrázky, ne soubor Excel.
 
 **Zavlažování**
 - Napájí ho **jedna powerbanka přes modul USB-C PD nastavený na 12 V**. Síťový adaptér ani laboratorní zdroj nebude, takže odstavec o adaptérech a červený rámeček o výběru zdroje zmizely. Logiku H-můstků napájí 5 V z Arduina, Arduino jede přes VIN. Schéma má místo „zdroj 12 V“ powerbanku s PD modulem.
@@ -39,9 +44,10 @@ Datasheety součástek: [../datasheets-experimenty/](../datasheets-experimenty/R
 
 ## Před simulací je potřeba ještě
 
-- **Programy:** program pro Uno v roveru přepnout na knihovnu BMP280 (Adafruit_BMP280). Program pro **ESP32-S3 je potřeba napsat** (WiFi AP „ExpediceMarsRover“, 192.168.4.1, piny GPIO4–7). Program zavlažování přepsat na piny podle tabulky v návodu a omezit PWM čerpadel.
+- **Programy:** program pro Uno v roveru přepnout na knihovnu BMP280 (Adafruit_BMP280). Program pro **ESP32-S3 je potřeba napsat** (ovládání ze skafandru přes MQTT, pro testování WiFi AP „ExpediceMarsRover“ s webem na 192.168.4.1, piny GPIO4–7). Program zavlažování přepsat na piny podle tabulky v návodu a omezit PWM čerpadel.
 - Připájet lišty k ESP32-S3.
 - **Ověřit na skutečném modulu USB-C PD, že 1 ON, 2 ON, 3 OFF dává 12 V.** Tabulka v návodech vychází z datasheetu čipu CH224K. Dratek tabulku nemá a různí výrobci desek ji mají zapojenou různě. Pokud to nesedí, opravit obrázek `schemata/pd_prepinace.png` a text v návodech.
 - Vyřešit napájení osciloskopu 9 V, protože síťový adaptér nebude. Návod teď píše jen „napájí se napětím 9 V“.
-- Při zaseknutí motorů se powerbanka může ochranou vypnout.
+- **Motory v zaseknutí (stall) mohou brát víc než 3 A, které powerbanka dodá.** V programu ESP32-S3 řešit softwarově: plynulý rozjezd (rampa PWM) a omezení střídy, případně vypnutí při zaseknutí. Jinak se powerbanka ochranou vypne.
+- Doplnit text kapitoly Ovládání podle skutečného řešení přes MQTT.
 - Doplnit do inventury změny z cloudové verze tabulky. Tahle verze vychází z exportu z 27. 11. 2026.

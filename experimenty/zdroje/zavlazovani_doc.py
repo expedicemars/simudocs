@@ -131,7 +131,7 @@ d.h(2, "Řídicí jednotka Arduino Uno")
 d.para("Řídicí jednotkou zavlažovače je **Arduino Uno**. Generuje pulzy pro driver krokového motoru a signály PWM "
        "pro H-můstky čerpadel. Do Arduina nahrajete program z notebooku přes USB kabel (vývojové prostředí Arduino IDE). "
        "Při běhu zavlažovače je Arduino napájené přes pin **VIN** z modulu USB-C PD (12 V); při nahrávání programu může být "
-       "zároveň připojené USB. Rozložení pinů je na obrázku níže. Piny označené vlnovkou (~) umí generovat PWM.")
+       f"zároveň připojené USB. Rozložení pinů je na obr. {nxt()}. Piny označené vlnovkou (~) umí generovat PWM.")
 d.figure(IMG["uno_pinout"], "Rozložení pinů Arduina Uno.", 13)
 
 d.h(2, "H-můstek BTS7960B")
@@ -162,7 +162,7 @@ d.figure(IMG["mikrokrok"], "Průběh proudu první a druhou cívkou krokového m
 
 d.h(3, "Popis jednotlivých pinů")
 d.bullets([
-    "**M0, M1, M2** – vstupy pro nastavení mikrokrokování podle tabulky níže. Log. 1 znamená napětí 2–5 V, "
+    f"**M0, M1, M2** – vstupy pro nastavení mikrokrokování podle tab. {getattr(d, 'tab_no', 0) + 1}. Log. 1 znamená napětí 2–5 V, "
     "log. 0 napětí 0–0,8 V. Poslední tři kombinace nastavují stejné mikrokrokování.",
 ])
 d.table(["M2", "M1", "M0", "Režim"],
