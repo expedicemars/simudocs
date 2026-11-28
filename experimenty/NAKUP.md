@@ -1,7 +1,8 @@
 # Nákupní seznam – experimenty Rover a Zavlažování
 
-Ceny z dratek.cz, ověřené 27. 11. 2026 (můžou se změnit). Stejný seznam
-s odškrtáváním je v [Inventura_robobedna.xlsx](Inventura_robobedna.xlsx), list **Nákup**.
+Ceny z dratek.cz, ověřené 27. 11. 2026 (můžou se změnit). Živá verze je
+v [Inventura_robobedna.xlsx](Inventura_robobedna.xlsx), list **Nákup**. Ten se počítá z listu Seznam,
+takže po nákupu stačí v Seznamu přepnout stav na „Máme“.
 
 ## Dratek.cz
 
@@ -14,7 +15,7 @@ s odškrtáváním je v [Inventura_robobedna.xlsx](Inventura_robobedna.xlsx), li
 | Rover | Kolo 65 mm | 4 | 78 Kč | 312 Kč | [dratek 180221](https://dratek.cz/arduino-platforma/180221-stylove-kolo-65-mm-modry-disk-s-12-paprsky.html) |
 | Rover | Náboj kola na hřídel 4 mm | 4 | 45 Kč | 180 Kč | [dratek 180251](https://dratek.cz/arduino-platforma/180251-naboj-kola-bronzovy-se-sroubem-4mm.html) |
 | Rover | L-držák motoru 25GA-370 | 4 | 58 Kč | 232 Kč | [dratek 180240](https://dratek.cz/arduino-platforma/180240-l-drzak-pro-25mm-dc-motor-s-prevodovkou-25ga-370-hlinikovy-tloustka-3-mm.html) |
-| Rover | Power modul USB-C PD (nastavit 12 V) | 1 | 32 Kč | 32 Kč | [dratek 232511](https://dratek.cz/arduino-platforma/232511-power-modul-usb-c-pd-s-nastavitelnym-napetim-a-prepinacem.html) |
+| Oba | Power modul USB-C PD (nastavit 12 V; 1× rover, 1× zavlažování) | 2 | 32 Kč | 64 Kč | [dratek 232511](https://dratek.cz/arduino-platforma/232511-power-modul-usb-c-pd-s-nastavitelnym-napetim-a-prepinacem.html) |
 | Rover | Sada fotorezistorů 70 ks (obsahuje GL5549) | 1 | 269 Kč | 269 Kč | [dratek 121122](https://dratek.cz/arduino/121122-sada-rezistoru-1-2w-1-1r2-1m-ohm-500-kusu-3.html) |
 | Rover | Čtečka microSD karet (modul) | 1 | 24 Kč | 24 Kč | [dratek 993](https://dratek.cz/arduino/993-ctecka-microsd-karet.html) |
 | Rover | USB čtečka microSD (do notebooku) | 1 | 12 Kč | 12 Kč | [dratek 1364](https://dratek.cz/arduino-platforma/1364-usb-2.0-micro-sd-ctecka-pametovych-karet.html) |
@@ -22,7 +23,7 @@ s odškrtáváním je v [Inventura_robobedna.xlsx](Inventura_robobedna.xlsx), li
 | Zavlažování | DRV8825 driver krokového motoru (1 + 1 záloha) | 2 | 93 Kč | 186 Kč | [dratek 1025](https://dratek.cz/arduino/1025-ramps1.4-drv8825-driver-pro-krokove-motory.html) |
 | Oba | Dupont kabely M-F 40× 10 cm | 1 | 32 Kč | 32 Kč | [dratek 1560](https://dratek.cz/arduino-platforma/1560-10cm-dupont-m-f-kabely-barevne-40-zil-samec-samice.html) |
 | Oba | Dupont kabely M-M 40× 10 cm | 1 | 34 Kč | 34 Kč | [dratek 1562](https://dratek.cz/arduino/1562-10cm-dupont-m-m-kabely-barevne-40-zil-samec-samec.html) |
-| | **Celkem** | | | **2 929 Kč** | |
+| | **Celkem** | | | **2 961 Kč** | |
 
 Poznámky:
 
@@ -40,15 +41,15 @@ Poznámky:
 ## Koupit jinde (bez odkazu)
 
 - **microSD karta** do 32 GB (FAT32). Dratek ji nemá.
-- **Kabel USB-C – USB-C s podporou PD**, pokud ho nemá Jirka (powerbanka → modul PD).
+- **2× kabel USB-C – USB-C s podporou PD**, pokud je nemá Jirka (powerbanka → modul PD).
 
 ## Zajistí Jirka (nekupujeme my)
 
-- 2 powerbanky. Jedna musí umět **USB-C PD 12 V** (motory roveru), druhá stačí 5 V (elektronika).
-- Zdroj 12 V pro zavlažování (školní zdroj nebo adaptér 12 V / 5 A).
+- 3 powerbanky. Dvě musí umět **USB-C PD 12 V** (motory roveru a zavlažování), třetí stačí 5 V (elektronika roveru).
+- Síťový adaptér ani laboratorní zdroj se nepoužívá.
 
 ## Ověřit fyzicky
 
 Nepájivá pole (2×), USB kabely k Uno a ESP32-S3, magnet na test Hallova senzoru,
-ložiska + spojka + dřevěné desky k šroubovici, adaptér 9 V k osciloskopu, tavná
+ložiska + spojka + dřevěná deska k šroubovici, napájení 9 V pro osciloskop, tavná
 pistole, fólie / kryt roveru. Návody s nimi počítají, ale v inventuře nejsou.
