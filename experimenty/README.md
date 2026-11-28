@@ -7,6 +7,7 @@
 | [Inventura_robobedna.xlsx](Inventura_robobedna.xlsx) | Inventura: hlavní list **Seznam** se všemi věcmi, z něj vzorci vytažené listy Experimenty, Nákup, Robobedna, Krabička se senzory a Mimo simulaci |
 | [NAKUP.md](NAKUP.md) | Nákupní seznam s odkazy na Dratek |
 | [schemata/](schemata/) | Schémata zapojení v plném rozlišení |
+| [zdroje/](zdroje/README.md) | Skripty, ze kterých se návody, schémata a inventura generují (`./zdroje/build.sh`) |
 
 Datasheety součástek: [../datasheets-experimenty/](../datasheets-experimenty/README.md).
 
