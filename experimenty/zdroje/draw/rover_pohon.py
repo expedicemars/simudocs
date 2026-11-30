@@ -5,10 +5,10 @@ from svglib import *
 s = Svg(1500, 1090, fs=1.35)
 HL = {"GPIO4": "#e9c400", "GPIO5": "#2b9348", "GPIO6": "#1d6fd6", "GPIO7": "#8e44ad", "3V3": "#f08c00", "GND": "#555"}
 
-# ---- powerbanka pro motory + PD modul ----
+# ---- powerbanka, výstup USB-C 1 pro motory + PD modul ----
 s.rect(30, 30, 190, 90, "#343a40", stroke="#111", rx=14)
-s.text(125, 62, "POWERBANKA 1", size=15, fill="#fff", weight="bold", layer="items")
-s.text(125, 88, "motory (USB-C PD)", size=12, fill="#ced4da", layer="items")
+s.text(125, 62, "POWERBANKA", size=15, fill="#fff", weight="bold", layer="items")
+s.text(125, 88, "USB-C 1 → motory", size=12, fill="#ced4da", layer="items")
 # PD modul
 s.rect(300, 40, 130, 70, "#1e4fa3", stroke="#0b2b66", rx=6)
 s.text(365, 62, "USB-C PD", size=13, fill="#fff", weight="bold", layer="items")
@@ -85,12 +85,12 @@ s.wire([L["GND"], (960, L["GND"][1]), (960, g[1]), g], C["black"], width=4)
 s.wire([R["GND"], (960, R["GND"][1])], C["black"], width=4)
 s.dot(960, R["GND"][1], C["black"], r=5)
 
-# ---- powerbanka 2 pro elektroniku ----
+# ---- tatáž powerbanka, výstup USB-A pro ESP32-S3 ----
 s.rect(1110, 965, 270, 112, "#343a40", stroke="#111", rx=14)
-s.text(1245, 990, "POWERBANKA 2", size=15, fill="#fff", weight="bold", layer="items")
-s.text(1245, 1016, "elektronika 5 V", size=12, fill="#ced4da", layer="items")
-s.text(1245, 1042, "USB-C → ESP32-S3", size=10, fill="#ced4da", layer="items")
-s.text(1245, 1062, "USB-A → Arduino (obr. 3)", size=10, fill="#ced4da", layer="items")
+s.text(1245, 990, "POWERBANKA", size=15, fill="#fff", weight="bold", layer="items")
+s.text(1245, 1016, "(stejná jako vlevo nahoře)", size=12, fill="#ced4da", layer="items")
+s.text(1245, 1042, "USB-A 5 V → ESP32-S3", size=10, fill="#ced4da", layer="items")
+s.text(1245, 1062, "USB-C 2 → Arduino (obr. 3)", size=10, fill="#ced4da", layer="items")
 s.wire([(1225, 965), (1225, 100 + eh + 12)], "#495057", width=9)
 
 # popisky

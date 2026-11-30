@@ -46,7 +46,7 @@ d.para("Rover pohánějí **čtyři stejnosměrné motory s převodovkou 25GA-37
        "a je osazený jinou verzí motorů (žluté motory TT) a jinými moduly než letos.")
 d.figure(IMG["podvozek"], "Ukázka funkčního podvozku z dřívějška s jinou verzí motorů a modulů – pro inspiraci.", 10)
 d.para("Na mechanickou konstrukci dále připevníte elektroniku a senzory, které jsou popsané v kapitole 2. "
-       "Na roveru je potřeba umístit **dvě powerbanky** (jedna napájí motory, druhá elektroniku), mikrokontrolér "
+       "Na roveru je potřeba umístit **powerbanku** (napájí motory i elektroniku), mikrokontrolér "
        "**ESP32-S3** pro ovládání roveru, mikrokontrolér **Arduino Uno** pro zpracování údajů ze senzorů, "
        "senzory, **dva H-můstky BTS7960B** a **čtyři motory**.")
 
@@ -58,32 +58,52 @@ d.para("Při zapojování elektroniky dávejte extrémní pozor a zapojujte jedn
        "k nežádoucímu zkratu.")
 d.para("Celé elektronické zapojení je rozdělené do dvou samostatných obvodů. První obvod (obr. " + str(nxt()) + ") "
        "zajišťuje pohyb roveru a bezdrátovou komunikaci: mikrokontrolér ESP32-S3 ovládá dva H-můstky BTS7960B, každý z nich řídí "
-       "dva motory na jedné straně roveru. Motory jsou napájené 12 V z powerbanky přes modul USB-C PD.")
+       "dva motory na jedné straně roveru. Motory jsou napájené 12 V z výstupu USB-C powerbanky přes modul USB-C PD, "
+       "ESP32-S3 je napájené 5 V z výstupu USB-A powerbanky.")
 d.figure(IMG["rover_pohon"], "Schéma obvodu pro ovládání roveru – ESP32-S3, H-můstky BTS7960B, motory a napájení. "
          "Každá čára ve schématu znamená jeden vodič.", 16)
 d.para("Druhý obvod (obr. " + str(nxt()) + ") zajišťuje zpracování údajů ze senzorů a jejich zápis na paměťovou "
        "kartu. Senzory jsou připojené k Arduinu Uno, senzor tlaku BMP280 přes převodník logických úrovní. Napájecí "
        "lišty (GND, 5 V, 3,3 V) odpovídají okrajovým řadám nepájivého pole a napájí je Arduino. Arduino je napájené "
-       "z powerbanky 2 kabelem USB-A – USB-B.")
+       "z druhého výstupu USB-C powerbanky kabelem USB-C – USB-B. Pokud to vaše powerbanka nedovolí, napájí se "
+       "Arduino z modulu USB-C PD přes pin VIN (viz podkapitola Napájení).")
 d.figure(IMG["rover_senzory"], "Schéma zapojení senzorů a modulu microSD karty k Arduinu Uno. "
          "Každá čára ve schématu znamená jeden vodič.", 16)
 d.para("Následující podkapitoly popisují jednotlivé části podrobněji. Při zapojování se vždy držte obr. 2 a 3. "
-       "Oba obvody jsou samostatné – každý mikrokontrolér je napájený přes vlastní USB kabel.")
+       "Oba obvody jsou jinak samostatné – sdílejí jen powerbanku, každý mikrokontrolér má vlastní napájecí kabel.")
 
 obecne_zasady(d, level=2)
 
 d.h(2, "Napájení")
-d.para("Rover napájejí **dvě powerbanky**:")
+d.para("Celý rover napájí **jedna powerbanka se třemi výstupy**: jedním USB-A (5 V) a dvěma USB-C s podporou "
+       "USB-C PD. Každý výstup napájí jednu část roveru:")
 d.bullets([
-    "**Powerbanka pro elektroniku (powerbanka 2)** napájí napětím 5 V oba mikrokontroléry: ESP32-S3 kabelem "
-    "z výstupu USB-C a Arduino Uno z druhého výstupu USB-A kabelem USB-A – USB-B (běžný modrý kabel k Arduinu).",
-    "**Powerbanka pro motory (powerbanka 1)** se připojuje kabelem "
-    "USB-C – USB-C do malého modulu USB-C PD, který si od powerbanky vyžádá napětí **12 V** a přivede ho na svorky "
-    "B+ a B− obou H-můstků.",
+    "**Výstup USB-C 1 – motory.** Připojuje se kabelem USB-C – USB-C do malého modulu USB-C PD, který si "
+    "od powerbanky vyžádá napětí **12 V** a přivede ho na svorky B+ a B− obou H-můstků.",
+    "**Výstup USB-A – ESP32-S3.** Napájí ESP32-S3 napětím 5 V kabelem USB-A – USB-C.",
+    "**Výstup USB-C 2 – Arduino Uno.** Napájí Arduino napětím 5 V kabelem USB-C – USB-B. Kabel si od powerbanky "
+    "vyšší napětí nevyžádá, takže z výstupu jde jen 5 V.",
 ])
-d.para("Powerbanka dodá nejvýše 3 A. Pokud se rover zasekne, motory odebírají velký proud a powerbanka se může "
-       "ochranou vypnout; v takovém případě ji odpojte a znovu připojte.")
-d.para("Šetřete powerbanky a nenechávejte zařízení zbytečně zapnuté, když ho nepoužíváte. Dávejte pozor, aby "
+d.para("Některé powerbanky při připojení více spotřebičů přepnou všechny výstupy na 5 V a vyšší napětí přes "
+       "USB-C PD pak nedodají. Proto připojujte v tomto pořadí: nejdřív ESP32-S3 a Arduino, **modul USB-C PD až nakonec**. "
+       "Potom změřte multimetrem napětí na svorkovnici modulu (viz podkapitola o modulu USB-C PD níže). Musí být 12 V.")
+d.para("Pokud na modulu naměříte jen 5 V, i když jsou přepínače nastavené správně a kabel funguje, powerbanka "
+       "neumí dávat 12 V při obsazeném druhém výstupu USB-C. Pak **odpojte kabel USB-C – USB-B od Arduina** a napájejte "
+       "Arduino z modulu USB-C PD:")
+d.bullets([
+    "kladný pól svorkovnice modulu (VBUS, 12 V) připojte na pin **VIN** Arduina (vodič na svorce společně s vodičem "
+    "k H-můstkům),",
+    "záporný pól svorkovnice modulu (GND) připojte na pin **GND** Arduina,",
+    "znovu připojte modul USB-C PD a ověřte multimetrem, že je na svorkovnici 12 V.",
+])
+d.note("**Pozor:** 12 V z modulu USB-C PD připojujte na Arduinu **jen na pin VIN**, nikdy na pin 5V nebo 3.3V – "
+       "Arduino byste zničili. Pin VIN snese 7–12 V a Arduino si z něj samo vyrobí 5 V. Při napájení přes VIN "
+       "nenechávejte zapojený kabel USB-C – USB-B z powerbanky. Program do Arduina můžete nahrávat z notebooku i tehdy, "
+       "když je napájené přes VIN.")
+d.para("Výstup USB-C pro motory dodá nejvýše 3 A. Pokud se rover zasekne, motory odebírají velký proud a powerbanka "
+       "se může ochranou vypnout – protože je jen jedna, vypne se i ESP32-S3 a Arduino. V takovém případě powerbanku "
+       "odpojte a znovu připojte (opět v pořadí výše) a zkontrolujte, že se měření na microSD kartu znovu rozběhlo.")
+d.para("Šetřete powerbanku a nenechávejte zařízení zbytečně zapnuté, když ho nepoužíváte. Dávejte pozor, aby "
        "nedošlo ke zkratu výstupu modulu USB-C PD.")
 pd_modul(d, level=3)
 
@@ -91,8 +111,9 @@ d.h(2, "Řídicí jednotky")
 d.para("Mozkem roveru jsou dva mikrokontroléry: **ESP32-S3** a **Arduino Uno**. ESP32-S3 přijímá bezdrátově příkazy "
        "k jízdě a podle nich ovládá motory přes H-můstky. Rover lze **řídit ze skafandru** během výstupu na povrch, "
        "při testování v lodi také **z iPadu** (viz kapitola Ovládání). Arduino Uno zpracovává signály ze senzorů "
-       "a ukládá naměřené údaje na microSD kartu. Oba mikrokontroléry jsou napájené z powerbanky 2 (ESP32-S3 přes "
-       "USB-C, Arduino Uno přes USB-B). Každý mikrokontrolér má samostatný obvod nezávislý na druhém. "
+       "a ukládá naměřené údaje na microSD kartu. Oba mikrokontroléry jsou napájené z powerbanky (ESP32-S3 z výstupu "
+       "USB-A, Arduino Uno z druhého výstupu USB-C, případně přes VIN z modulu USB-C PD). Každý mikrokontrolér má "
+       "samostatný obvod nezávislý na druhém. "
        "Popis pinů obou desek je na obr. " + str(nxt()) + " a " + str(nxt(2)) + ".")
 d.note("**Pozor:** ESP32-S3 pracuje s logickou úrovní **3,3 V**. Na jeho piny nikdy nepřivádějte 5 V – zničili byste ho. "
        "Program do ESP32-S3 nahrávejte přes USB-C konektor označený COM.")

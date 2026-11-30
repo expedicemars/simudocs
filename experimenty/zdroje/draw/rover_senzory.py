@@ -3,7 +3,8 @@
 Rozložení je zvolené tak, aby se vodiče co nejméně křížily:
 - senzory jsou zleva doprava v pořadí pinů Arduina, na které vedou (SCL/SDA, D13–D11 + D4, D3, D2, A3),
 - napájecí lišty (GND, 5 V, 3,3 V) jsou pod senzory a napájejí se z Arduina po levé straně,
-- Arduino je napájené z powerbanky 2 kabelem USB-A – USB-B.
+- Arduino je napájené z výstupu USB-C 2 powerbanky kabelem USB-C – USB-B
+  (náhradní varianta: 12 V z modulu USB-C PD do pinu VIN je jen v poznámce).
 """
 import sys
 sys.path.insert(0, sys.argv[1])
@@ -31,15 +32,18 @@ for pin, lane, xl, ry, col in (("3V3", 1200, 60, R3, C["orange"]), ("5V", 1222, 
     p = U[pin]
     s.wire([p, (p[0], lane), (xl, lane), (xl, ry), (RX0, ry)], col, width=5)
 
-# ---------------- powerbanka 2 → Arduino ----------------
+# ---------------- powerbanka (USB-C 2) → Arduino ----------------
 s.rect(110, 790, 220, 130, "#343a40", stroke="#111", rx=14)
-s.text(220, 822, "POWERBANKA 2", size=15, fill="#fff", weight="bold", layer="items")
-s.text(220, 848, "elektronika (5 V)", size=11, fill="#ced4da", layer="items")
-s.text(220, 872, "USB-C → ESP32-S3 (obr. 2)", size=10, fill="#ced4da", layer="items")
-s.text(220, 896, "USB-A → Arduino", size=10, fill="#ced4da", layer="items")
-s.rect(322, 838, 22, 26, "#adb5bd", stroke="#495057", rx=3)               # port USB-A
+s.text(220, 822, "POWERBANKA", size=15, fill="#fff", weight="bold", layer="items")
+s.text(220, 848, "(stejná jako na obr. 2)", size=11, fill="#ced4da", layer="items")
+s.text(220, 872, "USB-A → ESP32-S3 (obr. 2)", size=10, fill="#ced4da", layer="items")
+s.text(220, 896, "USB-C 2 (5 V) → Arduino", size=10, fill="#ced4da", layer="items")
+s.rect(322, 841, 22, 20, "#adb5bd", stroke="#495057", rx=8)               # port USB-C
 s.wire([(344, 851), (396, 851)], "#1d6fd6", width=12)                      # modrý kabel
-s.label(300, 960, "kabel USB-A – USB-B", color="#1d6fd6", size=11)
+s.label(300, 960, "kabel USB-C – USB-B", color="#1d6fd6", size=11)
+s.label(240, 1010, "Když powerbanka nedá modulu PD 12 V:", color="#c92a2a", size=11)
+s.label(240, 1036, "12 V z modulu PD → VIN, GND → GND", color="#c92a2a", size=11)
+s.label(240, 1062, "(USB kabel pak odpojte, viz text)", color="#c92a2a", size=11)
 
 PIN_Y = 330
 BOX_H = 170
