@@ -7,6 +7,7 @@ from common import IMG, bts_popis, obecne_zasady, pd_modul
 template, out, pagemap = sys.argv[1], sys.argv[2], sys.argv[3]
 pm = json.load(open(pagemap)) if pagemap != "-" else {}
 
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 d = Doc(template, "Rover")
 d.toc(pm)
 
@@ -25,8 +26,8 @@ d.para("Vaším cílem je sestavit kolový rover (robotické vozidlo na kolech),
        "a vyhodnotíte, jaké podmínky na povrchu panují. Výsledky porovnáte s údaji naměřenými v kosmické lodi "
        "a vyhodnotíte rozdíl mezi údaji z paluby a z povrchu.")
 d.para("Experiment se skládá ze tří částí: mechanické konstrukce (kapitola 1), elektroniky (kapitola 2) a programu "
-       "(kapitola 3). K dispozici máte notebook, na kterém najdete potřebnou dokumentaci (datasheety) a programy "
-       "pro sestavení a oživení roveru.")
+       "(kapitola 3). Potřebnou dokumentaci (datasheety) a programy pro sestavení a oživení roveru vám připravilo "
+       "pozemní velitelství EMMC (Expedition Mars Mission Control) ve sdílené složce – viz kapitola 3.")
 
 # ------------------------------------------------------------------ 1. Mechanika
 d.h(1, "1. Mechanická konstrukce")
@@ -167,7 +168,7 @@ d.bullets([
     "Neznámý obsah zprávy ignorujte.",
 ])
 d.h(3, "Testovací ovladač")
-d.para("Na notebooku v lodi je ve složce „Rover“ program **OvladacRoveru.exe**. Po spuštění se připojí k MQTT "
+d.para("Ve sdílené složce od EMMC (viz kapitola 3) je program **OvladacRoveru.exe**. Spusťte ho na notebooku v lodi. Po spuštění se připojí k MQTT "
        "serveru a v prohlížeči otevře ovládací okno (obr. " + str(nxt()) + "). Okno programu nechte otevřené – jeho "
        "zavřením ovladač ukončíte. Nejdřív stiskněte **Převzít velení**; tím se ostatní ovladače přepnou do pohotovosti. "
        "Rover pak řiďte tlačítky nebo klávesami (šipky nebo W, A, S, D, mezerník = STOP). Rover jede, jen dokud "
@@ -183,7 +184,7 @@ d.para("K získání informací o okolním světě potřebujete senzory. Ty pře
        "přesně podle schématu, protože v programu jsou pro ně pevně nastavené piny.")
 d.para("K dispozici máte fotorezistor PGM5549, Hallův senzor TLE4905L, modul BMP280 měřící atmosférický tlak "
        "a teplotu (připojuje se přes převodník logických úrovní) a senzor AM2302 měřící teplotu a vlhkost. Podrobnější popis jednotlivých senzorů je v následujících "
-       "podkapitolách. Potřebnou dokumentaci najdete na notebooku k roveru ve složce Rover/Datasheets.")
+       "podkapitolách. Datasheety najdete ve sdílené složce od EMMC (viz kapitola 3).")
 
 d.h(3, "Fotorezistor")
 d.para("Fotorezistor funguje jako proměnný elektrický odpor. Velikost jeho odporu je nepřímo úměrná intenzitě "
@@ -247,11 +248,18 @@ d.figure(IMG["microsd"], "Modul čtečky microSD karet.", 4.5)
 
 # ------------------------------------------------------------------ 3. Program
 d.h(1, "3. Notebook a program", new_page=True)
-d.para("Na palubním notebooku máte na ploše složku „Rover“, ve které jsou uložené programy pro oba mikrokontroléry "
-       "a složka s datasheety. Program pro Arduino Uno čte signály ze senzorů, zapisuje naměřené údaje na microSD kartu "
-       "a zároveň je vypisuje do sériové konzole. Program pro ESP32-S3 napíšete sami podle kapitoly Ovládání: "
-       "připojí se přes WiFi k MQTT serveru a podle příkazů nastavuje vstupy H-můstků. Ve složce je také testovací "
-       "ovladač OvladacRoveru.exe.")
+d.para("Všechny podklady k roveru vám připravilo pozemní velitelství **EMMC** (Expedition Mars Mission Control). "
+       "Najdete je na palubním notebooku ve sdílené složce s EMMC, v podsložce:")
+d.para("**od EMMC\\data k roveru**", align_justify=False).alignment = WD_ALIGN_PARAGRAPH.CENTER
+d.para("V ní jsou:")
+d.bullets([
+    "**program pro Arduino Uno** – čte signály ze senzorů, zapisuje naměřené údaje na microSD kartu a zároveň je "
+    "vypisuje do sériové konzole,",
+    "**testovací ovladač OvladacRoveru.exe** (viz kapitola Ovládání),",
+    "**datasheety** všech použitých součástek a modulů.",
+])
+d.para("Program pro ESP32-S3 napíšete sami podle kapitoly Ovládání: připojí se přes WiFi k MQTT serveru a podle "
+       "příkazů nastavuje vstupy H-můstků. Když budete něco potřebovat nebo narazíte na problém, ozvěte se EMMC.")
 d.para("Programy do obou mikrokontrolérů nahrajete z notebooku přes USB kabel ve vývojovém prostředí Arduino IDE. "
        "V Arduino IDE je můžete i upravovat a naměřené hodnoty sledovat v okně sériové konzole (Serial Monitor). Pro ESP32-S3 musí být v Arduino IDE "
        "nainstalovaná podpora desek „esp32“ od firmy Espressif a vybraná deska „ESP32S3 Dev Module“. Při zapojování "
