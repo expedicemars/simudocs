@@ -6,6 +6,7 @@
 | [Navod_Zavlazovani.pdf](Navod_Zavlazovani.pdf) ([docx](Navod_Zavlazovani.docx)) | Návod k zavlažovacímu zařízení (BTS7960B místo L298N) |
 | [Inventura_robobedna.xlsx](Inventura_robobedna.xlsx) | Inventura: hlavní list **Seznam** se všemi věcmi, z něj vzorci vytažené listy Experimenty, Nákup, Robobedna, Krabička se senzory a Mimo simulaci |
 | [NAKUP.md](NAKUP.md) | Nákupní seznam s odkazy na Dratek |
+| [ovladac/](ovladac/README.md) | Testovací ovladač roveru pro Windows (`OvladacRoveru.exe`, MQTT) |
 | [schemata/](schemata/) | Schémata zapojení v plném rozlišení |
 | [zdroje/](zdroje/README.md) | Skripty, ze kterých se návody, schémata a inventura generují (`./zdroje/build.sh`) |
 
@@ -27,7 +28,7 @@ Datasheety součástek: [../datasheets-experimenty/](../datasheets-experimenty/R
 - Obrázky se v textu odkazují číslem („obr. N“) místo „obrázek níže“.
 - **BMP280 se připojuje přes převodník logických úrovní** (Dratek 1481, LV 3,3 V ↔ HV 5 V, SCL/SDA přes kanály 3 a 4). Je v obr. 3, v textu, v inventuře i v nákupu.
 - Obr. 2 a 3 mají větší písmo. Obr. 3 je překreslený s méně křížícími se vodiči a ukazuje napájení Arduina z powerbanky 2 kabelem USB-A – USB-B.
-- Rover se řídí **ze skafandru přes server MQTT**, při testování z iPadu. Popis v kapitole Ovládání je zatím obecný, podrobnosti doplní Jirka.
+- Rover se řídí **přes MQTT**: ze dvou skafandrů nebo testovacím ovladačem na základně (`ovladac/OvladacRoveru.exe`). Kapitola Ovládání popisuje témata a zprávy, které má rover přijímat a posílat. Webové rozhraní na iPadu zmizelo.
 - H-můstek se už neporovnává s L298N (týká se i zavlažování).
 - Odstraněná věta, že programy jsou v mikrokontrolérech už nahrané. Programy si nahrávají sami.
 - Nová podkapitola **Modul USB-C PD – nastavení napětí** s fotkami z Dratku a nastavením přepínačů pro 12 V.
@@ -47,7 +48,9 @@ Datasheety součástek: [../datasheets-experimenty/](../datasheets-experimenty/R
 
 ## Před simulací je potřeba ještě
 
-- **Programy:** program pro Uno v roveru přepnout na knihovnu BMP280 (Adafruit_BMP280). Program pro **ESP32-S3 je potřeba napsat** (ovládání ze skafandru přes MQTT, pro testování WiFi AP „ExpediceMarsRover“ s webem na 192.168.4.1, piny GPIO4–7). Program zavlažování přepsat na piny podle tabulky v návodu a omezit PWM čerpadel.
+- **Programy:** program pro Uno v roveru přepnout na knihovnu BMP280 (Adafruit_BMP280). Program pro **ESP32-S3 si účastníci píšou sami** podle kapitoly Ovládání (MQTT: `rover/cmd`, `rover/online`, `rover/state`, piny GPIO4–7). Program zavlažování přepsat na piny podle tabulky v návodu a omezit PWM čerpadel.
+- **Doplnit skutečné údaje WiFi a MQTT serveru** (SSID, heslo, adresa, port, jméno, heslo). Teď jsou vymyšlené: v návodu (`zdroje/rover.py`, Ovládání) a ve výchozím `ovladac.json` (`ovladac/main.go`).
+- Ovladače ve skafandrech musí dodržovat stejný protokol jako testovací ovladač (viz [ovladac/README.md](ovladac/README.md)).
 - Připájet lišty k ESP32-S3.
 - **Ověřit na skutečném modulu USB-C PD, že 1 ON, 2 ON, 3 OFF dává 12 V.** Tabulka v návodech vychází z datasheetu čipu CH224K. Dratek tabulku nemá a různí výrobci desek ji mají zapojenou různě. Pokud to nesedí, opravit obrázek `schemata/pd_prepinace.png` a text v návodech.
 - Vyřešit napájení osciloskopu 9 V, protože síťový adaptér nebude. Návod teď píše jen „napájí se napětím 9 V“.
@@ -55,5 +58,4 @@ Datasheety součástek: [../datasheets-experimenty/](../datasheets-experimenty/R
   - **PWM 15–20 kHz** (`ledcAttach(pin, 20000, 10)`), ne výchozích 500 Hz–1 kHz. Při nízké frekvenci omezení střídy snižuje jen průměrný proud, v každém pulzu teče plný proud zaseknutého motoru. Při 15–20 kHz proud vyhladí indukčnost vinutí (jako u buck měniče) a omezení střídy sníží i špičkový proud z 12 V.
   - **Omezit maximální střídu** na 60–75 %.
   - **Plynulý rozjezd:** PWM zvyšovat po rampě 200–300 ms při každém rozjezdu i změně směru. Nikdy neskákat z 0 na plný výkon ani přímo z dopředu na dozadu (otáčení na místě jako tank je na proudové špičky nejhorší) – nejdřív rampou na 0, pak rampou opačným směrem.
-- Doplnit text kapitoly Ovládání podle skutečného řešení přes MQTT.
 - Doplnit do inventury změny z cloudové verze tabulky. Tahle verze vychází z exportu z 27. 11. 2026.

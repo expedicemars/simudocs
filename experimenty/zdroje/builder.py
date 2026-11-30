@@ -205,7 +205,7 @@ class Doc:
         add_runs(c, caption)
         return self.fig_no
 
-    def table(self, header, rows, widths=None, center=True, header_bg="D9D9D9", font=10):
+    def table(self, header, rows, widths=None, center=True, header_bg="D9D9D9", font=10, left=False):
         t = self.d.add_table(rows=1 + len(rows), cols=len(header))
         table_borders(t)
         if center:
@@ -220,7 +220,7 @@ class Doc:
             for j, val in enumerate(row):
                 p = t.cell(i, j).paragraphs[0]
                 add_runs(p, str(val), size=font)
-                p.alignment = WD_ALIGN_PARAGRAPH.CENTER if len(str(val)) < 14 else WD_ALIGN_PARAGRAPH.LEFT
+                p.alignment = WD_ALIGN_PARAGRAPH.CENTER if len(str(val)) < 14 and not left else WD_ALIGN_PARAGRAPH.LEFT
         for row in t.rows:
             for cell in row.cells:
                 for cp in cell.paragraphs:

@@ -11,6 +11,7 @@ IMG = {
     "breadboard": f"{S}/img/rover_p07_1_97.png",
     "uno_pinout": f"{S}/img/rover_p08_2_103.jpeg",
     "web": f"{S}/img/rover_p10_1_108.jpeg",
+    "ovladac": f"{S}/img/ovladac.jpg",
     "ldr": f"{S}/img/rover_p11_1_112.jpeg",
     "tle": f"{S}/img/rover_p11_2_113.jpeg",
     "am2302": f"{S}/img/rover_p12_2_120.jpeg",

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ovladač roveru</title>
+<style>
+  :root {
+    --bg: #14110f; --panel: #1f1a17; --line: #3a302a; --text: #f3ebe4; --muted: #a8988b;
+    --mars: #d9541e; --mars-2: #ff7a3d; --ok: #3fbf6a; --bad: #e0483e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 15px/1.4 "Segoe UI", system-ui, sans-serif; }
+  body { display: grid; grid-template-rows: auto 1fr; user-select: none; }
+  header { display: flex; gap: 16px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--line);
+    background: var(--panel); flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0 12px 0 0; letter-spacing: .04em; }
+  header h1 span { color: var(--mars-2); }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  .pill b { color: var(--text); font-weight: 600; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
+  .dot.ok { background: var(--ok); }
+  .dot.bad { background: var(--bad); }
+  main { display: grid; grid-template-columns: minmax(320px, 1fr) 340px; gap: 20px; padding: 20px; min-height: 0; }
+  @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
+  .stage { position: relative; display: grid; place-items: center; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 16px; min-height: 440px; }
+  .pad { display: grid; grid-template-columns: repeat(3, 120px); grid-template-rows: repeat(3, 120px); gap: 12px; }
+  .pad button { border: 0; border-radius: 18px; background: #2b2420; color: var(--text); font: inherit; font-size: 15px;
+    font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 6px; transition: background .08s, transform .08s; touch-action: none; }
+  .pad button svg { width: 40px; height: 40px; }
+  .pad button small { color: var(--muted); font-weight: 400; font-size: 12px; }
+  .pad button:hover { background: #352c27; }
+  .pad button.on { background: var(--mars); transform: scale(.97); }
+  .pad button.on small { color: #ffe3d4; }
+  .pad .stop { background: #4a1714; }
+  .pad .stop small { color: #e9c9c4; }
+  .pad .stop:hover { background: #5c1d19; }
+  .pad .stop.on { background: var(--bad); }
+  .standby { position: absolute; inset: 0; display: none; flex-direction: column; gap: 16px; align-items: center;
+    justify-content: center; background: rgba(20,17,15,.93); border-radius: 16px; text-align: center; padding: 24px; }
+  .standby.show { display: flex; }
+  .standby h2 { margin: 0; font-size: 22px; }
+  .standby p { margin: 0; color: var(--muted); max-width: 440px; }
+  .take { border: 0; border-radius: 14px; padding: 18px 34px; font: inherit; font-size: 18px; font-weight: 700;
+    cursor: pointer; background: var(--mars); color: #fff; }
+  .take:hover { background: var(--mars-2); }
+  .take:disabled { background: #3a302a; color: #d6cbc1; cursor: not-allowed; }
+  aside { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .card h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .big { font-size: 28px; font-weight: 700; }
+  .row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; }
+  .row span:first-child { color: var(--muted); }
+  ul.ctrls { list-style: none; margin: 0; padding: 0; }
+  ul.ctrls li { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+  ul.ctrls li .tag { margin-left: auto; font-size: 12px; color: var(--mars-2); }
+  .logcard { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .log { flex: 1; min-height: 120px; overflow: auto; font: 12px/1.5 Consolas, monospace; color: var(--muted);
+    white-space: pre-wrap; user-select: text; }
+  .rel { margin-top: 10px; background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 10px;
+    padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+  .rel:hover { color: var(--text); }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 14px; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>OVLADAČ <span>ROVERU</span></h1>
+  <span class="pill"><span class="dot" id="dConn"></span>Server <b id="tConn">…</b></span>
+  <span class="pill"><span class="dot" id="dRover"></span>Rover <b id="tRover">?</b></span>
+  <span class="pill">Tento ovladač <b id="tMe"></b></span>
+</header>
+<main>
+  <section class="stage">
+    <div>
+      <div class="pad">
+        <span></span>
+        <button data-c="FORWARD"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l8 9h-5v7H9v-7H4z"/></svg>Jeď rovně<small>↑ / W</small></button>
+        <span></span>
+        <button data-c="LEFT"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 12l9-8v5h7v6h-7v5z"/></svg>Doleva<small>← / A</small></button>
+        <button data-c="STOP" class="stop"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>STOP<small>mezerník</small></button>
+        <button data-c="RIGHT"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 12l-9 8v-5H4V9h7V4z"/></svg>Doprava<small>→ / D</small></button>
+        <span></span>
+        <button data-c="BACKWARD"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20l-8-9h5V4h6v7h5z"/></svg>Couvej<small>↓ / S</small></button>
+        <span></span>
+      </div>
+      <div class="hint">Rover jede, jen dokud držíte tlačítko nebo klávesu. Po puštění zastaví.</div>
+    </div>
+    <div class="standby" id="standby">
+      <h2 id="sbTitle">Pohotovost</h2>
+      <p id="sbText"></p>
+      <button class="take" id="take">Převzít velení</button>
+    </div>
+  </section>
+  <aside>
+    <div class="card">
+      <h3>Rover právě</h3>
+      <div class="big" id="tState">–</div>
+      <div class="row"><span>Poslední hlášení</span><span id="tSeen">–</span></div>
+      <div class="row"><span>Posíláme</span><span id="tSend">–</span></div>
+    </div>
+    <div class="card">
+      <h3>Ovladače</h3>
+      <ul class="ctrls" id="ctrls"></ul>
+      <button class="rel" id="release" hidden>Uvolnit velení</button>
+    </div>
+    <div class="card logcard">
+      <h3>Záznam</h3>
+      <div class="log" id="log"></div>
+    </div>
+  </aside>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const NAMES = { FORWARD: "Jede rovně", BACKWARD: "Couvá", LEFT: "Zatáčí doleva", RIGHT: "Zatáčí doprava", STOP: "Stojí" };
+const KEYS = { ArrowUp: "FORWARD", KeyW: "FORWARD", ArrowDown: "BACKWARD", KeyS: "BACKWARD",
+               ArrowLeft: "LEFT", KeyA: "LEFT", ArrowRight: "RIGHT", KeyD: "RIGHT", Space: "STOP" };
+let st = {}, held = null, timer = null;
+
+function post(path) { return fetch(path, { method: "POST" }).catch(() => {}); }
+function active() { return st.connected && st.active === st.my_id; }
+
+function press(c) {
+  if (!active()) return;
+  if (c === "STOP") { stopHold(); post("/api/cmd?c=STOP"); flash("STOP"); return; }
+  if (held === c) return;
+  held = c;
+  post("/api/cmd?c=" + c);
+  clearInterval(timer);
+  timer = setInterval(() => post("/api/cmd?c=" + c), 500);   // „pořád držím“
+  mark();
+}
+function stopHold() { held = null; clearInterval(timer); mark(); }
+function release() {
+  if (!held) return;
+  stopHold();
+  post("/api/cmd?c=STOP");
+}
+function mark() {
+  document.querySelectorAll(".pad button").forEach(b => b.classList.toggle("on", b.dataset.c === held));
+}
+function flash(c) {
+  const b = document.querySelector(`.pad button[data-c="${c}"]`);
+  b.classList.add("on"); setTimeout(() => b.classList.remove("on"), 150);
+}
+
+document.querySelectorAll(".pad button").forEach(b => {
+  b.addEventListener("pointerdown", e => { b.setPointerCapture(e.pointerId); press(b.dataset.c); });
+  b.addEventListener("pointerup", () => { if (b.dataset.c !== "STOP") release(); });
+  b.addEventListener("pointercancel", release);
+  b.addEventListener("contextmenu", e => e.preventDefault());
+});
+addEventListener("keydown", e => { const c = KEYS[e.code]; if (!c) return; e.preventDefault(); if (!e.repeat) press(c); });
+addEventListener("keyup", e => { const c = KEYS[e.code]; if (c && c === held) release(); });
+addEventListener("blur", release);
+document.addEventListener("visibilitychange", () => { if (document.hidden) release(); });
+
+$("take").onclick = () => post("/api/take");
+$("release").onclick = () => post("/api/release");
+
+function render() {
+  $("dConn").className = "dot " + (st.connected ? "ok" : "bad");
+  $("tConn").textContent = (st.connected ? "připojeno " : "nepřipojeno ") + (st.broker || "");
+  const ro = st.rover_online;
+  $("dRover").className = "dot " + (ro === "online" ? "ok" : ro === "offline" ? "bad" : "");
+  $("tRover").textContent = ro === "online" ? "online" : ro === "offline" ? "offline" : "neznámý";
+  $("tMe").textContent = (st.my_name || "") + " (" + (st.my_id || "") + ")";
+  $("tState").textContent = st.rover_state ? (NAMES[st.rover_state] || st.rover_state) : "–";
+  $("tSeen").textContent = st.rover_seen || "–";
+  $("tSend").textContent = st.sending || "–";
+
+  const sb = $("standby");
+  if (!st.connected) {
+    $("sbTitle").textContent = "Nepřipojeno k MQTT serveru";
+    $("sbText").textContent = (st.conn_error ? st.conn_error + ". " : "") +
+      "Zkouším znovu… Zkontrolujte adresu, jméno a heslo v souboru ovladac.json.";
+    $("take").disabled = true; sb.classList.add("show");
+  } else if (!active()) {
+    $("sbTitle").textContent = "Pohotovost";
+    $("sbText").textContent = st.active ? `Rover teď řídí ovladač „${st.active}“. Aktivní může být vždy jen jeden ovladač.`
+                                        : "Rover teď nikdo neřídí.";
+    $("take").disabled = false; sb.classList.add("show");
+    if (held) stopHold();
+  } else sb.classList.remove("show");
+  $("release").hidden = !active();
+
+  const ul = $("ctrls"); ul.innerHTML = "";
+  const ids = Object.keys(st.controllers || {}).sort();
+  if (!ids.length) ul.innerHTML = "<li style='color:var(--muted)'>–</li>";
+  ids.forEach(id => {
+    const li = document.createElement("li");
+    const on = st.controllers[id] === "online";
+    li.innerHTML = `<span class="dot ${on ? "ok" : "bad"}"></span>`;
+    li.append(id + (id === st.my_id ? " (tento)" : ""));
+    if (id === st.active) li.insertAdjacentHTML("beforeend", `<span class="tag">řídí</span>`);
+    ul.appendChild(li);
+  });
+  const lg = $("log"), atEnd = lg.scrollTop + lg.clientHeight >= lg.scrollHeight - 4;
+  lg.textContent = (st.log || []).join("\n");
+  if (atEnd) lg.scrollTop = lg.scrollHeight;
+}
+
+const es = new EventSource("/api/events");
+es.onmessage = e => { st = JSON.parse(e.data); render(); };
+es.onerror = () => { st.connected = false; st.conn_error = "Program ovladače neběží"; render(); };
+</script>
+</body>
+</html>

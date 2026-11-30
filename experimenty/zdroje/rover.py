@@ -19,7 +19,7 @@ def nxt(k=1):
 # ------------------------------------------------------------------ Úvod
 d.h(1, "Úvod")
 d.para("Vaším cílem je sestavit kolový rover (robotické vozidlo na kolech), který vypustíte na povrch Marsu. "
-       "Rover budete řídit ze skafandru, při testování v lodi také z iPadu. Zároveň budete "
+       "Rover budete řídit ze skafandru, při testování v lodi testovacím ovladačem na notebooku. Zároveň budete "
        "pomocí několika senzorů měřit teplotu, vlhkost, atmosférický tlak, přítomnost silného magnetického pole "
        "a relativní intenzitu osvětlení. Naměřené údaje se ukládají na paměťovou kartu, následně je převedete do grafů "
        "a vyhodnotíte, jaké podmínky na povrchu panují. Výsledky porovnáte s údaji naměřenými v kosmické lodi "
@@ -89,7 +89,7 @@ pd_modul(d, level=3)
 d.h(2, "Řídicí jednotky")
 d.para("Mozkem roveru jsou dva mikrokontroléry: **ESP32-S3** a **Arduino Uno**. ESP32-S3 přijímá bezdrátově příkazy "
        "k jízdě a podle nich ovládá motory přes H-můstky. Rover lze **řídit ze skafandru** během výstupu na povrch, "
-       "při testování v lodi také **z iPadu** (viz kapitola Ovládání). Arduino Uno zpracovává signály ze senzorů "
+       "při testování v lodi **testovacím ovladačem** na notebooku (viz kapitola Ovládání). Arduino Uno zpracovává signály ze senzorů "
        "a ukládá naměřené údaje na microSD kartu. Oba mikrokontroléry jsou napájené z powerbanky (ESP32-S3 z výstupu "
        "USB-A, Arduino Uno z výstupu USB-C 2 kabelem USB-C – USB-B). Každý mikrokontrolér má "
        "samostatný obvod nezávislý na druhém. "
@@ -121,18 +121,61 @@ d.table_caption("Logika ovládání motorů – vstupy H-můstků (1 = PWM sign�
                 "závisí na tom, jak jsou připojené vodiče motorů.")
 
 d.h(2, "Ovládání")
-d.para("Ovládání roveru zajišťuje mikrokontrolér ESP32-S3. Rover lze řídit dvěma způsoby:")
+d.para("Rover se ovládá přes **MQTT** – jednoduchý protokol, ve kterém si zařízení posílají krátké textové zprávy "
+       "přes společný server (broker). Každá zpráva má **téma** (topic) a **obsah** (payload). ESP32-S3 se připojí "
+       "k WiFi síti stanice a k MQTT serveru, přihlásí se k odběru příkazů a podle nich nastavuje H-můstky.")
+d.para("Příkazy posílají **ovladače**: dva ve skafandrech (řízení během výstupu na povrch) a testovací ovladač na "
+       "notebooku v lodi. **Řídit může vždy jen jeden ovladač** – ostatní jsou v pohotovosti. Přepínání mezi ovladači "
+       "si řeší ovladače samy, rover ho nijak neřeší a provede každý příkaz, který přijde.")
+d.para(f"Údaje pro připojení jsou v tab. {getattr(d, 'tab_no', 0) + 1}.")
+d.table(["Položka", "Hodnota"], [
+    ["WiFi síť (SSID)", "MarsBase"],
+    ["Heslo WiFi", "Mars-wifi-2026"],
+    ["Adresa MQTT serveru", "192.168.50.10"],
+    ["Port MQTT serveru", "1883"],
+    ["Jméno (MQTT)", "rover"],
+    ["Heslo (MQTT)", "Mars-2026"],
+], widths=[5, 6], left=True)
+d.table_caption("Údaje pro připojení roveru k WiFi a k MQTT serveru.")
+d.para(f"Rover používá tři témata (tab. {d.tab_no + 1}):")
+d.table(["Téma", "Kdo posílá", "Obsah", "Jak"], [
+    ["rover/cmd", "ovladač → rover", f"příkaz (viz tab. {d.tab_no + 2})", "rover odebírá (subscribe)"],
+    ["rover/online", "rover", "online / offline", "retained; offline jako poslední vůle"],
+    ["rover/state", "rover", "co rover právě dělá – stejná slova jako příkazy", "retained, po každé změně"],
+], widths=[2.8, 3, 5, 5], left=True)
+d.table_caption("MQTT témata roveru.")
+d.table(["Příkaz", "Význam", "Motory"], [
+    ["FORWARD", "jeď rovně", "obě strany dopředu"],
+    ["BACKWARD", "couvej", "obě strany dozadu"],
+    ["LEFT", "zatoč doleva", "levá strana dozadu, pravá dopředu"],
+    ["RIGHT", "zatoč doprava", "levá strana dopředu, pravá dozadu"],
+    ["STOP", "zastav", "všechny motory stojí"],
+], widths=[3, 3.5, 7], left=True)
+d.table_caption("Příkazy v tématu rover/cmd. Obsah zprávy je jen samotné slovo velkými písmeny, nic dalšího.")
+d.para("Program pro ESP32-S3 napíšete sami. Musí splňovat tato pravidla:")
 d.bullets([
-    "**Ze skafandru** – při výstupu na povrch Marsu posílá ovladač skafandru příkazy k jízdě přes server MQTT "
-    "stanice a ESP32-S3 je převádí na signály pro H-můstky.",
-    "**Z iPadu** – pro testování v lodi. ESP32-S3 vytváří webové rozhraní pro ovládání roveru (obr. " + str(nxt()) + "). "
-    "Připojte iPad k WiFi síti roveru (SSID: ExpediceMarsRover), ve webovém prohlížeči otevřete adresu 192.168.4.1 "
-    "a ovládejte motory tlačítky. Pokud se spojení nenaváže, připojení a načtení stránky opakujte.",
+    "Připojte se k WiFi a k MQTT serveru se jménem a heslem z tab. " + str(d.tab_no - 2) + ". Při připojení nastavte **poslední vůli** "
+    "(last will): téma rover/online, obsah offline, retained. Server ji odešle sám, když se rover nečekaně odpojí. "
+    "Knihovna PubSubClient to umí přímo ve funkci connect().",
+    "Hned po připojení pošlete do tématu **rover/online** zprávu online (retained) a přihlaste se k odběru tématu "
+    "**rover/cmd**.",
+    "Po každé změně pohybu pošlete do tématu **rover/state** (retained) slovo podle toho, co rover právě dělá "
+    "(FORWARD, BACKWARD, LEFT, RIGHT, STOP). Ovladače ho zobrazují.",
+    "Ovladač posílá příkaz opakovaně (asi 5× za sekundu), dokud je tlačítko držené, a po puštění pošle STOP. "
+    "**Když roveru 1 s nepřijde žádný příkaz, musí sám zastavit** – jinak by při výpadku spojení jel dál.",
+    "Když se spojení s WiFi nebo se serverem přeruší, zastavte motory a připojte se znovu.",
+    "Neznámý obsah zprávy ignorujte.",
 ])
-d.figure(IMG["web"], "Webové rozhraní pro ovládání roveru z iPadu.", 8)
-d.para("Ovládání je založené na načítání adresy s parametrem, podle kterého ESP32-S3 nastaví H-můstky. Rychlost "
-       "a odezva řízení závisí na načtení stránky, zpracování a přijetí parametru. To může způsobit časové zpoždění "
-       "nebo nepřijetí příkazu. V takovém případě volbu směru zopakujte.")
+d.h(3, "Testovací ovladač")
+d.para("Na notebooku v lodi je ve složce „Rover“ program **OvladacRoveru.exe**. Po spuštění se připojí k MQTT "
+       "serveru a v prohlížeči otevře ovládací okno (obr. " + str(nxt()) + "). Okno programu nechte otevřené – jeho "
+       "zavřením ovladač ukončíte. Nejdřív stiskněte **Převzít velení**; tím se ostatní ovladače přepnou do pohotovosti. "
+       "Rover pak řiďte tlačítky nebo klávesami (šipky nebo W, A, S, D, mezerník = STOP). Rover jede, jen dokud "
+       "tlačítko držíte.")
+d.figure(IMG["ovladac"], "Testovací ovladač roveru. Vpravo je vidět, jestli je rover online, co právě dělá "
+         "a který ovladač řídí.", 15)
+d.para("Ovladač ukazuje také stav roveru z témat rover/online a rover/state, takže se hodí i ke kontrole vašeho "
+       "programu: když rover ve stavu nepíše online nebo neukazuje, co dělá, chyba je v programu ESP32-S3.")
 
 d.h(2, "Senzory")
 d.para("K získání informací o okolním světě potřebujete senzory. Ty převádějí fyzikální veličiny na elektrické, "
@@ -206,8 +249,9 @@ d.figure(IMG["microsd"], "Modul čtečky microSD karet.", 4.5)
 d.h(1, "3. Notebook a program", new_page=True)
 d.para("Na palubním notebooku máte na ploše složku „Rover“, ve které jsou uložené programy pro oba mikrokontroléry "
        "a složka s datasheety. Program pro Arduino Uno čte signály ze senzorů, zapisuje naměřené údaje na microSD kartu "
-       "a zároveň je vypisuje do sériové konzole. Program pro ESP32-S3 vytváří WiFi síť a webové rozhraní pro ovládání "
-       "roveru a podle příkazů z něj nastavuje vstupy H-můstků.")
+       "a zároveň je vypisuje do sériové konzole. Program pro ESP32-S3 napíšete sami podle kapitoly Ovládání: "
+       "připojí se přes WiFi k MQTT serveru a podle příkazů nastavuje vstupy H-můstků. Ve složce je také testovací "
+       "ovladač OvladacRoveru.exe.")
 d.para("Programy do obou mikrokontrolérů nahrajete z notebooku přes USB kabel ve vývojovém prostředí Arduino IDE. "
        "V Arduino IDE je můžete i upravovat a naměřené hodnoty sledovat v okně sériové konzole (Serial Monitor). Pro ESP32-S3 musí být v Arduino IDE "
        "nainstalovaná podpora desek „esp32“ od firmy Espressif a vybraná deska „ESP32S3 Dev Module“. Při zapojování "
@@ -219,7 +263,7 @@ d.para("Po získání údajů z microSD karty přes USB čtečku vložte naměř
 d.h(1, "Závěr", new_page=True)
 d.para("Vaším úkolem je rover zprovoznit, použít ho k průzkumu povrchu a výsledky zpracovat do protokolu:")
 d.bullets([
-    "Sestavte rover, zapojte elektroniku, nahrajte programy a ověřte, že ho ovládáte na dálku přes WiFi.",
+    "Sestavte rover, zapojte elektroniku, nahrajte programy a ověřte, že ho ovládáte testovacím ovladačem.",
     "Vyjeďte s roverem na povrch Marsu a během jízdy sbírejte data ze všech senzorů na microSD kartu. "
     "Poznamenejte si, kde a kdy jste měřili.",
     "Data přeneste do notebooku a vyhodnoťte je v Excelu: vytvořte grafy průběhu teploty, vlhkosti, tlaku "
