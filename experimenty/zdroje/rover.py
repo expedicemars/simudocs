@@ -26,8 +26,8 @@ d.para("Vaším cílem je sestavit kolový rover (robotické vozidlo na kolech),
        "a vyhodnotíte, jaké podmínky na povrchu panují. Výsledky porovnáte s údaji naměřenými v kosmické lodi "
        "a vyhodnotíte rozdíl mezi údaji z paluby a z povrchu.")
 d.para("Experiment se skládá ze tří částí: mechanické konstrukce (kapitola 1), elektroniky (kapitola 2) a programu "
-       "(kapitola 3). Potřebnou dokumentaci (datasheety) a programy pro sestavení a oživení roveru vám připravilo "
-       "pozemní velitelství EMMC (Expedition Mars Mission Control) ve sdílené složce – viz kapitola 3.")
+       "(kapitola 3). Programy pro oba mikrokontroléry napíšete sami. Dokumentaci (datasheety) a testovací ovladač "
+       "vám připravilo pozemní velitelství EMMC (Expedition Mars Mission Control) ve sdílené složce – viz kapitola 3.")
 
 # ------------------------------------------------------------------ 1. Mechanika
 d.h(1, "1. Mechanická konstrukce")
@@ -180,8 +180,8 @@ d.para("Ovladač ukazuje také stav roveru z témat rover/online a rover/state, 
 
 d.h(2, "Senzory")
 d.para("K získání informací o okolním světě potřebujete senzory. Ty převádějí fyzikální veličiny na elektrické, "
-       "které lze následně snadno zpracovat. Údaje ze senzorů zpracovává Arduino Uno. Senzory je potřeba zapojit "
-       "přesně podle schématu, protože v programu jsou pro ně pevně nastavené piny.")
+       "které lze následně snadno zpracovat. Údaje ze senzorů zpracovává Arduino Uno. Senzory zapojte "
+       "podle schématu (obr. 3) – stejné piny pak použijete ve svém programu (souhrn je v kapitole 3).")
 d.para("K dispozici máte fotorezistor PGM5549, Hallův senzor TLE4905L, modul BMP280 měřící atmosférický tlak "
        "a teplotu (připojuje se přes převodník logických úrovní) a senzor AM2302 měřící teplotu a vlhkost. Podrobnější popis jednotlivých senzorů je v následujících "
        "podkapitolách. Datasheety najdete ve sdílené složce od EMMC (viz kapitola 3).")
@@ -211,9 +211,9 @@ d.figure(IMG["tle"], "Hallův senzor TLE4905L.", 3.5)
 
 d.h(3, "Senzor atmosférického tlaku")
 d.para("Senzor atmosférického tlaku představuje samostatný modul **BMP280** (fialová destička), který komunikuje "
-       "s mikrokontrolérem přes sběrnici I²C. V programu je zahrnutá knihovna, která naměřené údaje zpracovává. "
-       "Výstupem je hodnota statického atmosférického tlaku v hektopascalech (hPa) a teplota. Program také přepočítává "
-       "tlak na nadmořskou výšku – vychází přitom z tlaku 1013,25 hPa na hladině moře.")
+       "s mikrokontrolérem přes sběrnici I²C. Pro práci s ním použijte knihovnu **Adafruit BMP280**. "
+       "Výstupem je hodnota statického atmosférického tlaku v hektopascalech (hPa) a teplota. Knihovna umí z tlaku "
+       "spočítat i nadmořskou výšku – jako tlak na hladině moře zadejte 1013,25 hPa.")
 d.note("**Pozor:** modul BMP280 pracuje s napětím **3,3 V** – napájení i datové vodiče. Arduino Uno ale používá "
        "logickou úroveň **5 V**, proto se BMP280 připojuje přes **převodník logických úrovní**. Pin VCC připojte "
        "na 3,3 V, **nikdy ne na 5 V**, a vodiče SCL a SDA nikdy nespojujte s Arduinem napřímo.")
@@ -232,16 +232,16 @@ d.bullets([
 d.h(3, "Senzor teploty a vlhkosti")
 d.para("K měření teploty a vlhkosti vzduchu slouží senzor **AM2302** (tento název je napsaný na jeho pouzdře). "
        "Uvnitř je čip DHT22, proto se mu v programech a knihovnách říká DHT22. Senzor komunikuje s mikrokontrolérem "
-       "po jednom datovém vodiči. V programu je zahrnutá knihovna pro zpracování naměřených údajů; výstupem je teplota "
-       "ve stupních Celsia a relativní vlhkost v procentech.")
+       "po jednom datovém vodiči. Pro zpracování použijte knihovnu **DHT sensor library** (typ DHT22); výstupem "
+       "je teplota ve stupních Celsia a relativní vlhkost v procentech.")
 d.para("Napájecí vodiče senzoru připojte na 5 V a GND a datový vodič na digitální vstup **D3**. Mezi datový vodič "
        "a 5 V zapojte rezistor 10 kΩ (pull-up). Pořadí a barvy vodičů ověřte podle popisu na senzoru nebo v datasheetu.")
 d.figure(IMG["am2302"], "Senzor teploty a vlhkosti AM2302 (DHT22).", 4)
 
 d.h(3, "Modul microSD karty")
 d.para("Naměřené údaje ze všech senzorů se ukládají na microSD kartu (naformátovanou na FAT32). K tomu slouží "
-       "modul čtečky microSD karet. Pro správnou komunikaci se držte schématu zapojení senzorů. Formát zápisu "
-       "je definovaný v programu Arduina Uno.")
+       "modul čtečky microSD karet. Pro správnou komunikaci se držte schématu zapojení senzorů. Pro zápis použijte "
+       "knihovnu **SD** (je součástí Arduino IDE).")
 d.para("Pin **VCC** připojte na 5 V a **GND** na zem. Pin **CS** připojte na digitální pin **D4**, **SCK** na **D13**, "
        "**MOSI** na **D11** a **MISO** na **D12**.")
 d.figure(IMG["microsd"], "Modul čtečky microSD karet.", 4.5)
@@ -253,17 +253,29 @@ d.para("Všechny podklady k roveru vám připravilo pozemní velitelství **EMMC
 d.para("**od EMMC\\data k roveru**", align_justify=False).alignment = WD_ALIGN_PARAGRAPH.CENTER
 d.para("V ní jsou:")
 d.bullets([
-    "**program pro Arduino Uno** – čte signály ze senzorů, zapisuje naměřené údaje na microSD kartu a zároveň je "
-    "vypisuje do sériové konzole,",
-    "**testovací ovladač OvladacRoveru.exe** (viz kapitola Ovládání),",
-    "**datasheety** všech použitých součástek a modulů.",
+    "**datasheety** všech použitých součástek a modulů,",
+    "**testovací ovladač OvladacRoveru.exe** (viz kapitola Ovládání).",
 ])
-d.para("Program pro ESP32-S3 napíšete sami podle kapitoly Ovládání: připojí se přes WiFi k MQTT serveru a podle "
-       "příkazů nastavuje vstupy H-můstků. Když budete něco potřebovat nebo narazíte na problém, ozvěte se EMMC.")
-d.para("Programy do obou mikrokontrolérů nahrajete z notebooku přes USB kabel ve vývojovém prostředí Arduino IDE. "
-       "V Arduino IDE je můžete i upravovat a naměřené hodnoty sledovat v okně sériové konzole (Serial Monitor). Pro ESP32-S3 musí být v Arduino IDE "
-       "nainstalovaná podpora desek „esp32“ od firmy Espressif a vybraná deska „ESP32S3 Dev Module“. Při zapojování "
-       "a oživování postupujte postupně a zkuste rozchodit každý senzor zvlášť.")
+d.para("**Programy pro oba mikrokontroléry napíšete sami:** pro ESP32-S3 podle kapitoly Ovládání (připojí se přes WiFi "
+       "k MQTT serveru a podle příkazů nastavuje vstupy H-můstků), pro Arduino Uno podle následující podkapitoly. "
+       "Když budete něco potřebovat nebo narazíte na problém, ozvěte se EMMC.")
+d.para("Programy nahrajete z notebooku přes USB kabel ve vývojovém prostředí **Arduino IDE**. Potřebné knihovny "
+       "nainstalujete ve Správci knihoven (Library Manager). Pro ESP32-S3 musí být v Arduino IDE nainstalovaná podpora "
+       "desek „esp32“ od firmy Espressif a vybraná deska „ESP32S3 Dev Module“. Naměřené hodnoty můžete sledovat v okně "
+       "sériové konzole (Serial Monitor). Při oživování postupujte postupně a rozchoďte nejdřív každý senzor zvlášť.")
+
+d.h(2, "Program pro Arduino Uno")
+d.para("**Program pro Arduino Uno si také vytvoříte sami.** Program má v pravidelném intervalu (např. každé 2 s) "
+       "přečíst všechny senzory, naměřené hodnoty připsat jako nový řádek do souboru na microSD kartě a zároveň je "
+       "vypsat do sériové konzole. Piny a knihovny jsou shrnuté v tab. " + str(getattr(d, "tab_no", 0) + 1) + ".")
+d.table(["Senzor", "Pin Arduina", "Jak číst"], [
+    ["fotorezistor", "A3", "analogRead(), hodnota 0–1023"],
+    ["Hallův senzor TLE4905L", "D2", "digitalRead(), log. 0 = magnet u senzoru"],
+    ["AM2302 (DHT22)", "D3", "knihovna DHT sensor library, typ DHT22"],
+    ["BMP280", "SDA (A4), SCL (A5)", "knihovna Adafruit BMP280, adresa 0x76"],
+    ["microSD modul", "CS D4, SCK D13, MOSI D11, MISO D12", "knihovna SD"],
+], widths=[4, 5, 6.5], left=True)
+d.table_caption("Piny a knihovny pro program Arduina Uno (podle schématu na obr. 3).")
 d.para("Po získání údajů z microSD karty přes USB čtečku vložte naměřené údaje do tabulky (např. Excel) "
        "a zpracujte je do grafů.")
 

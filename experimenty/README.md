@@ -48,7 +48,7 @@ Datasheety součástek: [../datasheets-experimenty/](../datasheets-experimenty/R
 
 ## Před simulací je potřeba ještě
 
-- **Programy:** program pro Uno v roveru přepnout na knihovnu BMP280 (Adafruit_BMP280). Program pro **ESP32-S3 si účastníci píšou sami** podle kapitoly Ovládání (MQTT: `rover/cmd`, `rover/online`, `rover/state`, piny GPIO4–7). Program zavlažování přepsat na piny podle tabulky v návodu a omezit PWM čerpadel.
+- **Programy:** programy pro **Arduino Uno i ESP32-S3 si účastníci píšou sami** (Uno podle kapitoly 3, piny a knihovny v tabulce; ESP32-S3 podle kapitoly Ovládání, MQTT: `rover/cmd`, `rover/online`, `rover/state`, piny GPIO4–7). Program zavlažování přepsat na piny podle tabulky v návodu a omezit PWM čerpadel.
 - **Doplnit skutečné údaje WiFi a MQTT serveru** (SSID, heslo, adresa, port, jméno, heslo). Teď jsou vymyšlené: v návodu (`zdroje/rover.py`, Ovládání) a ve výchozím `ovladac.json` (`ovladac/main.go`).
 - Ovladače ve skafandrech musí dodržovat stejný protokol jako testovací ovladač (viz [ovladac/README.md](ovladac/README.md)).
 - Připájet lišty k ESP32-S3.
