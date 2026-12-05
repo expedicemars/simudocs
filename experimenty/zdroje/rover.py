@@ -132,7 +132,7 @@ d.para(f"Údaje pro připojení jsou v tab. {getattr(d, 'tab_no', 0) + 1}.")
 d.table(["Položka", "Hodnota"], [
     ["WiFi síť (SSID)", "MarsBase"],
     ["Heslo WiFi", "Mars-wifi-2026"],
-    ["Adresa MQTT serveru", "192.168.50.10"],
+    ["Adresa MQTT serveru", "10.20.0.11"],
     ["Port MQTT serveru", "1883"],
     ["Jméno (MQTT)", "rover"],
     ["Heslo (MQTT)", "Mars-2026"],

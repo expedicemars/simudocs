@@ -56,7 +56,7 @@ type Config struct {
 
 func defaultConfig() Config {
 	return Config{
-		Broker: "192.168.50.10", Port: 1883, User: "rover", Password: "Mars-2026",
+		Broker: "10.20.0.11", Port: 1883, User: "rover", Password: "Mars-2026",
 		ID: "zakladna", Name: "Základna (testovací ovladač)", Prefix: "rover",
 		RepeatMs: 200, HTTPPort: 8765, OpenBrowser: true,
 	}

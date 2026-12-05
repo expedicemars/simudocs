@@ -11,7 +11,7 @@ MQTT serveru:
 
 ```json
 {
-  "broker": "192.168.50.10",
+  "broker": "10.20.0.11",
   "port": 1883,
   "user": "rover",
   "password": "Mars-2026",

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "author": "EMMC",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-s3-devkitc-1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-led", "id": "led1", "top": -96, "left": 220, "attrs": { "color": "green", "label": "L vpřed" } },
+    { "type": "wokwi-led", "id": "led2", "top": -96, "left": 290, "attrs": { "color": "red", "label": "L vzad" } },
+    { "type": "wokwi-led", "id": "led3", "top": -96, "left": 360, "attrs": { "color": "green", "label": "P vpřed" } },
+    { "type": "wokwi-led", "id": "led4", "top": -96, "left": 430, "attrs": { "color": "red", "label": "P vzad" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "esp:4", "led1:A", "green", [] ],
+    [ "esp:5", "led2:A", "green", [] ],
+    [ "esp:6", "led3:A", "green", [] ],
+    [ "esp:7", "led4:A", "green", [] ],
+    [ "led1:C", "esp:GND.1", "black", [] ],
+    [ "led2:C", "esp:GND.1", "black", [] ],
+    [ "led3:C", "esp:GND.1", "black", [] ],
+    [ "led4:C", "esp:GND.1", "black", [] ]
+  ],
+  "dependencies": {}
+}

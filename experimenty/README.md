@@ -7,6 +7,7 @@
 | [Inventura_robobedna.xlsx](Inventura_robobedna.xlsx) | Inventura: hlavní list **Seznam** se všemi věcmi, z něj vzorci vytažené listy Experimenty, Nákup, Robobedna, Krabička se senzory a Mimo simulaci |
 | [NAKUP.md](NAKUP.md) | Nákupní seznam s odkazy na Dratek |
 | [ovladac/](ovladac/README.md) | Testovací ovladač roveru pro Windows (`OvladacRoveru.exe`, MQTT) |
+| [rover_esp32/](rover_esp32/README.md) | **Jen pro EMMC, účastníkům nedávat:** záložní program pro ESP32-S3 roveru a simulace ve Wokwi (s mostem na MQTT EMMC) |
 | [schemata/](schemata/) | Schémata zapojení v plném rozlišení |
 | [zdroje/](zdroje/README.md) | Skripty, ze kterých se návody, schémata a inventura generují (`./zdroje/build.sh`) |
 
@@ -49,7 +50,7 @@ Datasheety součástek: [../datasheets-experimenty/](../datasheets-experimenty/R
 ## Před simulací je potřeba ještě
 
 - **Programy:** programy pro **Arduino Uno i ESP32-S3 si účastníci píšou sami** (Uno podle kapitoly 3, piny a knihovny v tabulce; ESP32-S3 podle kapitoly Ovládání, MQTT: `rover/cmd`, `rover/online`, `rover/state`, piny GPIO4–7). Program zavlažování přepsat na piny podle tabulky v návodu a omezit PWM čerpadel.
-- **Doplnit skutečné údaje WiFi a MQTT serveru** (SSID, heslo, adresa, port, jméno, heslo). Teď jsou vymyšlené: v návodu (`zdroje/rover.py`, Ovládání) a ve výchozím `ovladac.json` (`ovladac/main.go`).
+- **Doplnit skutečné údaje WiFi a jméno a heslo pro MQTT.** Adresa serveru je už skutečná (10.20.0.11:1883), zbytek je vymyšlený: v návodu (`zdroje/rover.py`, Ovládání), ve výchozím `ovladac.json` (`ovladac/main.go`), v záložním programu `rover_esp32/rover_esp32/rover_esp32.ino` a ve výchozích hodnotách mostu (`rover_esp32/most/main.go`).
 - Ovladače ve skafandrech musí dodržovat stejný protokol jako testovací ovladač (viz [ovladac/README.md](ovladac/README.md)).
 - Připájet lišty k ESP32-S3.
 - **Ověřit na skutečném modulu USB-C PD, že 1 ON, 2 ON, 3 OFF dává 12 V.** Tabulka v návodech vychází z datasheetu čipu CH224K. Dratek tabulku nemá a různí výrobci desek ji mají zapojenou různě. Pokud to nesedí, opravit obrázek `schemata/pd_prepinace.png` a text v návodech.
