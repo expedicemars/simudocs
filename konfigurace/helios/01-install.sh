@@ -164,18 +164,23 @@ install -d /etc/prometheus/targets
 # Seznamy cílů – upravují se tady, Prometheus je načte sám (do 5 min).
 [ -f /etc/prometheus/targets/ping.yml ] || cat >/etc/prometheus/targets/ping.yml <<'EOF'
 # Stroje, které se pingají (dostupnost + odezva). "nazev" = co se ukáže v Grafaně.
+# Názvy podle DHCP rezervací v OPNsense.
 - targets: ["10.20.0.1"]
   labels: { nazev: "OPNsense (brána)" }
 - targets: ["10.20.0.2"]
-  labels: { nazev: "10.20.0.2 (doplnit)" }
+  labels: { nazev: "Proxmox (pve)" }
 - targets: ["10.20.0.11"]
-  labels: { nazev: "MQTT broker (10.20.0.11)" }
+  labels: { nazev: "Langara (aplikace, MQTT)" }
 - targets: ["10.20.0.13"]
-  labels: { nazev: "10.20.0.13 (doplnit)" }
+  labels: { nazev: "DESKTOP-JQTJI0D" }
 - targets: ["10.20.0.16"]
-  labels: { nazev: "DNS 10.20.0.16" }
+  labels: { nazev: "Centauri (AD, DNS)" }
 - targets: ["10.20.0.17"]
-  labels: { nazev: "helios (monitoring)" }
+  labels: { nazev: "helios (Grafana)" }
+- targets: ["10.20.0.254"]
+  labels: { nazev: "nova (caddy, chat, telemetry)" }
+- targets: ["10.30.0.1"]
+  labels: { nazev: "OPNsense – síť posádky" }
 EOF
 [ -f /etc/prometheus/targets/tcp.yml ] || cat >/etc/prometheus/targets/tcp.yml <<'EOF'
 # Služby (adresa:port), u kterých se kontroluje, že odpovídají.
@@ -188,6 +193,10 @@ EOF
 # Webové stránky / rozhraní, které musí odpovídat (HTTP 2xx).
 - targets: ["http://127.0.0.1/api/health"]
   labels: { nazev: "Grafana (helios)" }
+- targets: ["https://10.20.0.2:8006/"]
+  labels: { nazev: "Proxmox – web" }
+- targets: ["https://10.20.0.1/"]
+  labels: { nazev: "OPNsense – web" }
 EOF
 cat >/etc/prometheus/prometheus.yml <<'EOF'
 global:
@@ -290,8 +299,8 @@ def setv(sec,key,val):
     else: body='\n%s = %s'%(key,val)+body
     s=s[:start]+body+s[end:]
 setv('server','http_port','80')
-setv('server','domain','helios.emmc')
-setv('server','root_url','http://helios.emmc/')
+setv('server','domain','10.20.0.17')
+setv('server','root_url','http://10.20.0.17/')
 setv('analytics','reporting_enabled','false')
 setv('analytics','check_for_updates','false')
 setv('analytics','check_for_plugin_updates','false')

@@ -1,13 +1,14 @@
 # Server neběží
 
-1. Zkontroluj, že je zapojený napájecí kabel ve zdroji 1.
-2. Zapni server tlačítkem vepředu.
-3. Počkej **10 minut**.
+1. Zkontroluj, že je napájecí kabel zapojený ve **zdroji 1** (případně i ve zdroji 2) a že je zásuvka pod proudem.
+2. Zapni server tlačítkem vpředu.
+3. Na předním displeji smaž staré chyby: prostřední tlačítko → úplně doprava → **hide all**.
+4. Počkej **10 minut**. Server i všechny stroje se spouštějí postupně.
 
-**Funguje to teď?**
+**Svítí teď kontrolky a točí se ventilátory?**
 
-[Ano](vyreseno.md){ .md-button .md-button--primary }
+[Ano](server-bezi.md){ .md-button .md-button--primary }
 [Ne](eskalace.md){ .md-button }
 
 ---
-[:material-arrow-left: Zpět](nejde-sit.md) · [Na začátek](index.md)
+[:material-home: Na začátek](index.md) · [:material-phone: Kontaktovat správce](eskalace.md)

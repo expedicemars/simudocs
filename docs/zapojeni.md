@@ -13,4 +13,7 @@
 4. Na předním displeji serveru zmackni prostřední tlačítko a jed uplne doprava. tam 
 zmáčkni tlacitko hide all. tim smažeš všechny nedůležité chyby.
 5. Pokud jsi připojený přes repeater, musíš mu nastavit přes aplikaci tplink IP passthru a připojení na wifi
-6. odzkoušej funkčnost. Pokud to nefunguje a od zapnutí neuběhlo 10 minut, počkej!
+6. Pokračuj na [Zapnutí a pořadí startu](spusteni.md) a [Kontrolu po zapnutí](kontrola.md).
+
+!!! question "Ověřit porty"
+    Podle Proxmoxu je síť **velitelství** na vestavěném portu **eth2** a síť **posádky** na **přídavné kartě**. Bod 2 výše tvrdí opak. Ověř na místě a oprav buď tento postup, nebo stránku [Proxmox](infrastruktura/proxmox.md#site).

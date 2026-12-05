@@ -11,7 +11,7 @@ Data ze skafandrů, roveru a senzorů bere helios ze **stávajícího MQTT broke
 
 | Co | Adresa |
 |---|---|
-| Grafana (web) | <http://10.20.0.17/> nebo <http://helios.emmc/> |
+| Grafana (web) | <http://10.20.0.17/> (jméno `helios.emmc` zatím nemá DNS záznam na centauri) |
 | SSH | `ssh jirka@10.20.0.17` (klíč *codex-monitoring*), dál `sudo` |
 | MQTT broker, ze kterého se čte | `10.20.0.11:1883` (není na heliosu) |
 
@@ -126,8 +126,7 @@ Prometheus změnu načte sám do 5 minut, není potřeba nic restartovat.
   labels: { nazev: "AD + DNS" }   # tenhle název se zobrazí v Grafaně
 ```
 
-!!! todo "Doplnit názvy"
-    Stroje `10.20.0.2` a `10.20.0.13` při instalaci odpovídaly na ping, ale nevím, co jsou zač. Doplň jim `nazev` v `ping.yml` a pak i tabulku na stránce [Infrastruktura](index.md).
+Hlídané stroje odpovídají tabulce na stránce [Infrastruktura](index.md). Když přibude nový stroj, přidej ho i sem.
 
 ### Změnit MQTT broker
 
@@ -182,6 +181,7 @@ Celý stav serveru jde zopakovat skripty ve složce `konfigurace/helios/` v repo
 
 ## Známé problémy a nápady
 
+- Ze sítě posádky (`10.30.0.0/24`) firewall na helios nepustí, takže Grafanu zatím otevřou jen zařízení ve velitelské síti. Řešení je na stránce [OPNsense](opnsense.md#firewall-co-kdo-smi).
 - MQTT broker na 10.20.0.11 pouští klienty **bez hesla**. Kdokoli v síti tak může posílat falešná data nebo příkazy roveru.
 - Skafandry posílají data každou sekundu a InfluxDB je drží bez časového omezení (zhruba desítky MB za den). Po misi je můžeš smazat nebo nastavit bucketu `senzory` retenci.
 - Grafana nemá nastavené **upozornění** (alerting), protože v ostrovní síti není kam je posílat (e-mail, chat). Dá se doplnit, až bude kanál.

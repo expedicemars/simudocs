@@ -1,10 +1,24 @@
 # Co dělat, když…
 
-Vyber, co se děje, a klikej podle odpovědí.
+Klikej podle odpovědí. Každá stránka řekne, co zkontrolovat a co udělat.
 
-!!! example "Ukázkový strom"
-    Tohle je zatím jen **ukázka**, jak strom funguje. Skutečné postupy doplníme.
+!!! tip "Nejdřív se podívej do Grafany"
+    Pokud jde otevřít <http://10.20.0.17>, podívej se na dashboard **Ostrovní síť – dostupnost** ([jak na to](../navody/grafana.md)). Červená dlaždice často rovnou ukáže, který stroj nejede.
 
-[Nejde síť / internet](nejde-sit.md){ .md-button .md-button--primary }
-[Nejde se přihlásit k počítači](eskalace.md){ .md-button }
-[Nefunguje aplikace](eskalace.md){ .md-button }
+## Co nefunguje?
+
+[Nefunguje vůbec nic / nejde síť](nejde-sit.md){ .md-button .md-button--primary }
+[Není internet](internet.md){ .md-button }
+[Nejdou jména (chat.emmc…)](dns.md){ .md-button }
+[Skafandr nemá spojení / chybí data](skafandry.md){ .md-button }
+[Rover nejede](rover.md){ .md-button }
+[Grafana nejde nebo nemá data](grafana.md){ .md-button }
+[Chat nebo telemetry nejde](nova.md){ .md-button }
+[Tablety a kamery posádky](posadka.md){ .md-button }
+[Vzdálený přístup (VPN)](vpn.md){ .md-button }
+
+!!! info "Pomůcky"
+    - [Jak na Proxmox](../navody/proxmox.md) – spuštění a restart serverů
+    - [Příkazový řádek](../navody/prikazovy-radek.md) – ping, ipconfig, nslookup
+    - [Jak dát počítači adresu ručně](../navody/rucni-adresa.md)
+    - [Jak používat Grafanu](../navody/grafana.md)

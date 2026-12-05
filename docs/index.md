@@ -1,11 +1,11 @@
 # SimuDocs – ostrovní síť
 
-Dokumentace sítě pro simulaci letu na Mars.
+Dokumentace techniky simulátoru letu na Mars pro řízení letu: jak simulátor postavit, zapnout a co dělat, když něco nejde.
 
 <div class="grid cards" markdown>
 
-- :material-power-plug: **[Zapojení a zapnutí](zapojeni.md)**  
-  Jak vše zapojit a spustit.
+- :material-power-plug: **[Zapojení a spuštění](zapojeni.md)**  
+  Jak vše zapojit, [zapnout](spusteni.md) a [zkontrolovat](kontrola.md).
 
 - :material-server-network: **[Infrastruktura](infrastruktura/index.md)**  
   Co v síti běží a jak je to nastavené.

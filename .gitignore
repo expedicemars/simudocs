@@ -1,1 +1,4 @@
 site/
+
+# citlivé podklady (export OPNsense, přístupy) – nikdy necommitovat
+audit/

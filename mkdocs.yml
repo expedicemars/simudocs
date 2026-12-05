@@ -48,22 +48,34 @@ markdown_extensions:
 
 nav:
   - Úvod: index.md
-  - Zapojení: zapojeni.md
+  - Zapojení a spuštění:
+      - Zapojení: zapojeni.md
+      - Zapnutí a pořadí startu: spusteni.md
+      - Kontrola po zapnutí: kontrola.md
   - Infrastruktura:
       - infrastruktura/index.md
       - Proxmox: infrastruktura/proxmox.md
-      - AD (Windows Server): infrastruktura/ad-server.md
-      - Aplikační server (Debian): infrastruktura/debian-app.md
+      - Centauri (AD, DNS): infrastruktura/ad-server.md
+      - Langara (aplikační server): infrastruktura/debian-app.md
       - OPNsense: infrastruktura/opnsense.md
       - Helios (Grafana): infrastruktura/helios.md
   - Co dělat, když…:
       - co-delat-kdyz/index.md
-      - co-delat-kdyz/nejde-sit.md
-      - co-delat-kdyz/server-nebezi.md
-      - co-delat-kdyz/server-bezi.md
-      - co-delat-kdyz/vyreseno.md
-      - co-delat-kdyz/eskalace.md
-  - Pro správce:
+      - Nejde síť: co-delat-kdyz/nejde-sit.md
+      - Není internet: co-delat-kdyz/internet.md
+      - Nejdou jména (DNS): co-delat-kdyz/dns.md
+      - Skafandry: co-delat-kdyz/skafandry.md
+      - Rover: co-delat-kdyz/rover.md
+      - Grafana: co-delat-kdyz/grafana.md
+      - Chat a telemetry: co-delat-kdyz/nova.md
+      - Síť posádky: co-delat-kdyz/posadka.md
+      - VPN: co-delat-kdyz/vpn.md
+      - Kontaktovat správce: co-delat-kdyz/eskalace.md
+  - Pomůcky:
+      - Jak na Proxmox: navody/proxmox.md
+      - Příkazový řádek: navody/prikazovy-radek.md
+      - Ruční adresa: navody/rucni-adresa.md
+      - Grafana při potížích: navody/grafana.md
       - Jak upravovat dokumentaci: navody/jak-upravovat.md
 
 # Mermaid přibalený lokálně, aby diagramy fungovaly i bez internetu
