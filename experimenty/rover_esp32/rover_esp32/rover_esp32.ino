@@ -120,7 +120,7 @@ void publishState() {
   if (mqtt.connected()) mqtt.publish(tState.c_str(), command.c_str(), true);
 }
 
-void setCommand(const String &cmd) {
+void setCommand(const String &cmd, const char *why) {
   if (cmd == "FORWARD")       { target[0] = DUTY_MAX;   target[1] = DUTY_MAX; }
   else if (cmd == "BACKWARD") { target[0] = -DUTY_MAX;  target[1] = -DUTY_MAX; }
   else if (cmd == "LEFT")     { target[0] = -DUTY_TURN; target[1] = DUTY_TURN; }
@@ -128,7 +128,7 @@ void setCommand(const String &cmd) {
   else                        { target[0] = 0;          target[1] = 0; }
   if (cmd != command) {
     command = cmd;
-    Serial.printf("[%7lu] pohyb: %s\n", millis(), cmd.c_str());
+    Serial.printf("[%7lu] pohyb: %s (%s)\n", millis(), cmd.c_str(), why);
     publishState();
   }
 }
@@ -136,6 +136,10 @@ void setCommand(const String &cmd) {
 // ---------------------------------------------------------------- MQTT
 
 void onMessage(char *topic, byte *payload, unsigned int len) {
+  if (tCmd != topic) {
+    Serial.printf("zpráva na cizím tématu %s – ignoruji\n", topic);
+    return;
+  }
   String msg;
   msg.reserve(len);
   for (unsigned int i = 0; i < len; i++) msg += (char)payload[i];
@@ -145,7 +149,7 @@ void onMessage(char *topic, byte *payload, unsigned int len) {
     return;
   }
   lastCmdMs = millis();
-  setCommand(msg);
+  setCommand(msg, "MQTT");
 }
 
 bool mqttConnect() {
@@ -168,7 +172,7 @@ bool mqttConnect() {
 void keepConnected() {
   static uint32_t lastTry = 0;
   if (WiFi.status() != WL_CONNECTED) {
-    setCommand("STOP");
+    setCommand("STOP", "WiFi odpojena");
     if (millis() - lastTry > 5000) {
       lastTry = millis();
       Serial.printf("WiFi: připojuji k „%s“…\n", WIFI_SSID);
@@ -178,7 +182,7 @@ void keepConnected() {
     return;
   }
   if (!mqtt.connected()) {
-    setCommand("STOP");
+    setCommand("STOP", "MQTT odpojeno");
     if (millis() - lastTry > 2000) {
       lastTry = millis();
       mqttConnect();
@@ -192,6 +196,11 @@ void keepConnected() {
 
 void setup() {
   Serial.begin(115200);
+#if ARDUINO_USB_CDC_ON_BOOT
+  // Výpis přes USB nesmí čekat: když je deska v USB, ale nikdo výpis nečte, program by se při každém
+  // výpisu zastavil a příkazy z MQTT by se nahromadily a provedly najednou se zpožděním.
+  Serial.setTxTimeoutMs(0);
+#endif
   delay(200);
   Serial.println("\nRover ESP32-S3");
 
@@ -229,7 +238,7 @@ void loop() {
   // pojistka: bez příkazu déle než 1 s zastavit (ovladač posílá držený příkaz každých 200 ms)
   if (command != "STOP" && millis() - lastCmdMs > CMD_TIMEOUT_MS) {
     Serial.println("1 s bez příkazu – STOP");
-    setCommand("STOP");
+    setCommand("STOP", "pojistka 1 s");
   }
   rampStep();
 

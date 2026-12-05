@@ -105,4 +105,7 @@ Projekt ve Wokwi můžete uložit pod svým účtem (Save), ať se kód nemusí 
 - Skutečné ESP32-S3 (bez motorů) na WiFi „EM Simulace“ a serveru 10.20.0.11: hlásí se jako
   `rover/online` = online, příkazy FORWARD, LEFT, RIGHT a STOP provede a stav vrátí do ~0,1 s.
   Bez `WiFi.setSleep(false)` chodily příkazy se zpožděním 2–3 s.
+- Když byla deska v USB a nikdo nečetl sériový výpis, program se při každém výpisu zastavil. Příkazy se pak
+  nahromadily a provedly najednou se zpožděním desítek sekund, takže to vypadalo, že si rover příkazy vymýšlí.
+  Řeší to `Serial.setTxTimeoutMs(0)` v `setup()`.
 - S připojenými H-můstky a motory zatím vyzkoušené není.
