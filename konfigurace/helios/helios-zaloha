@@ -1,0 +1,16 @@
+#!/bin/bash
+# Denní záloha monitoringu (InfluxDB, Grafana, konfigurace). Drží posledních 7 dní.
+# Spouští cron: /etc/cron.d/helios-zaloha (každý den 3:30). Ručně: sudo helios-zaloha
+set -euo pipefail
+. /root/monitoring-credentials.env
+KDE=/var/backups/monitoring
+D=$KDE/$(date +%F)
+mkdir -p "$D"
+find "$D" -mindepth 1 -delete
+influx backup --host http://127.0.0.1:8086 --token "$INFLUX_TOKEN" "$D/influxdb" >/dev/null
+sqlite3 /var/lib/grafana/grafana.db ".backup '$D/grafana.db'"
+tar czf "$D/konfigurace.tgz" /etc/grafana /etc/prometheus /etc/mosquitto /etc/telegraf /etc/influxdb \
+  /etc/default/telegraf /var/lib/grafana/dashboards /root/monitoring-credentials.env 2>/dev/null
+chmod -R go-rwx "$KDE"
+# staré zálohy (> 7 dní) pryč
+find "$KDE" -mindepth 1 -maxdepth 1 -type d -mtime +7 -exec find {} -delete \;

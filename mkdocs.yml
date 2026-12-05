@@ -55,6 +55,7 @@ nav:
       - AD (Windows Server): infrastruktura/ad-server.md
       - Aplikační server (Debian): infrastruktura/debian-app.md
       - OPNsense: infrastruktura/opnsense.md
+      - Helios (Grafana): infrastruktura/helios.md
   - Co dělat, když…:
       - co-delat-kdyz/index.md
       - co-delat-kdyz/nejde-sit.md

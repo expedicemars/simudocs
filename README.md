@@ -7,6 +7,7 @@ Fyzický server s **Proxmoxem**, na kterém běží virtuální stroje:
 - **OPNsense** – router a firewall
 - **Windows Server** – Active Directory
 - **Debian** – aplikační server
+- **helios** – Grafana a monitoring sítě (data čte z MQTT brokeru 10.20.0.11)
 
 Web: <https://expedicemars.github.io/simudocs/>
 
@@ -19,6 +20,7 @@ Web: <https://expedicemars.github.io/simudocs/>
 | Co dělat, když… | `docs/co-delat-kdyz/` | Proklikávací rozhodovací strom pro řešení problémů |
 | Pro správce | `docs/navody/` | Jak dokumentaci upravovat |
 | Experimenty | `experimenty/` | Návody Rover a Zavlažování, inventura robobedny, nákupní seznam |
+| Konfigurace serverů | `konfigurace/` | Instalační skripty a dashboardy (helios) |
 | Datasheety | `datasheets/`, `datasheets-experimenty/` | Datasheety všech součástek a výběr podle experimentů |
 
 ## Jak upravovat
