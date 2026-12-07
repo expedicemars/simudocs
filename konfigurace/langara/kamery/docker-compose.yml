@@ -1,0 +1,22 @@
+# Kamerový web na Langaře – http://10.20.0.11:8090
+# Spuštění:  cd /root/kamery && docker compose up -d
+services:
+  go2rtc:
+    image: alexxit/go2rtc:1.9.9
+    container_name: kamery-go2rtc
+    restart: unless-stopped
+    network_mode: host          # kvůli WebRTC (UDP/TCP 8555)
+    env_file: .env
+    volumes:
+      - ./go2rtc.yaml:/config/go2rtc.yaml:ro
+
+  web:
+    image: nginx:1.27-alpine
+    container_name: kamery-web
+    restart: unless-stopped
+    network_mode: host          # poslouchá na portu 8090
+    depends_on:
+      - go2rtc
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./web:/usr/share/nginx/html:ro

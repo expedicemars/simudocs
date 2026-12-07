@@ -1,0 +1,25 @@
+# go2rtc – převádí RTSP z kamer do prohlížeče (WebRTC / MSE).
+# Ke kameře se připojí jen ve chvíli, kdy stream někdo sleduje.
+# Kvality: hd = video1 (1280x720), sd = video2 (720x576), ld = video3 (352x288)
+streams:
+  kamera_hd: rtsp://${CAM_USER}:${CAM_PASS}@10.30.0.114/media/video1
+  kamera_sd: rtsp://${CAM_USER}:${CAM_PASS}@10.30.0.114/media/video2
+  kamera_ld: rtsp://${CAM_USER}:${CAM_PASS}@10.30.0.114/media/video3
+  bio_hd:    rtsp://${CAM_USER}:${CAM_PASS}@10.30.0.116/media/video1
+  bio_sd:    rtsp://${CAM_USER}:${CAM_PASS}@10.30.0.116/media/video2
+  bio_ld:    rtsp://${CAM_USER}:${CAM_PASS}@10.30.0.116/media/video3
+
+api:
+  listen: "127.0.0.1:1984"   # jen lokálně, ven jde přes nginx (port 8090)
+  origin: "*"                # web jde i přes Novu / VPS pod jiným jménem
+
+rtsp:
+  listen: ""                 # RTSP restream nepotřebujeme
+
+webrtc:
+  listen: ":8555"
+  candidates:
+    - 10.20.0.11:8555
+
+log:
+  level: info
