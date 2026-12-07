@@ -21,7 +21,7 @@ Vlevo je strom: **Datacenter → pve →** a pod tím virtuální stroje s čís
 | **100 (Cerberus)** | router a firewall (OPNsense) | **nic** – síť, internet, adresy |
 | **107 (Centauri)** | Active Directory a DNS (jména `.emmc`) | přihlašování na počítače, jména jako `chat.emmc` |
 | **102 (Langara)** | aplikační server, MQTT (skafandry, rover) | data a ovládání skafandrů a roveru |
-| **103 (Nova)** | webová brána (chat, telemetry) | `chat.emmc`, `telemetry.emmc` |
+| **103 (Nova)** | webová brána (chat, kamery, soubory, Grafana) | `chat.emmc`, `kamery.emmc`, `files.emmc`, `grafana.emmc` |
 | **105 (helios)** | Grafana – přehledy a monitoring | Grafana |
 
 Ostatní stroje (šedé) jsou testovací. Nespouštěj je.

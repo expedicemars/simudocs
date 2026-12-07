@@ -1,6 +1,6 @@
-# Běží Nova (chat, telemetry)?
+# Běží Nova?
 
-Nova je webová brána, přes kterou běží `chat.emmc` a `telemetry.emmc`.
+Nova je webová brána, přes kterou běží `chat.emmc`, `kamery.emmc`, `files.emmc`, `grafana.emmc`.
 
 1. Otevři Proxmox (návod: [Jak na Proxmox](../navody/proxmox.md)).
 2. Vlevo ve stromu najdi **103 (Nova)**.

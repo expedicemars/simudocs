@@ -13,7 +13,8 @@ Klikej podle odpovědí. Každá stránka řekne, co zkontrolovat a co udělat.
 [Skafandr nemá spojení / chybí data](skafandry.md){ .md-button }
 [Rover nejede](rover.md){ .md-button }
 [Grafana nejde nebo nemá data](grafana.md){ .md-button }
-[Chat nebo telemetry nejde](nova.md){ .md-button }
+[Web nejde (chat, kamery, soubory)](nova.md){ .md-button }
+[Weby zvenku nejdou (*.emmc.krausj.cz)](weby-zvenku.md){ .md-button }
 [Tablety a kamery posádky](posadka.md){ .md-button }
 [Vzdálený přístup (VPN)](vpn.md){ .md-button }
 

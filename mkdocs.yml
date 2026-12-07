@@ -57,6 +57,8 @@ nav:
       - Proxmox: infrastruktura/proxmox.md
       - Centauri (AD, DNS): infrastruktura/ad-server.md
       - Langara (aplikační server): infrastruktura/debian-app.md
+      - Nova (webová brána): infrastruktura/nova.md
+      - Vzdálený přístup: infrastruktura/vzdaleny-pristup.md
       - OPNsense: infrastruktura/opnsense.md
       - Helios (Grafana): infrastruktura/helios.md
   - Co dělat, když…:
@@ -67,7 +69,8 @@ nav:
       - Skafandry: co-delat-kdyz/skafandry.md
       - Rover: co-delat-kdyz/rover.md
       - Grafana: co-delat-kdyz/grafana.md
-      - Chat a telemetry: co-delat-kdyz/nova.md
+      - Web (chat, kamery, soubory): co-delat-kdyz/nova.md
+      - Weby zvenku: co-delat-kdyz/weby-zvenku.md
       - Síť posádky: co-delat-kdyz/posadka.md
       - VPN: co-delat-kdyz/vpn.md
       - Kontaktovat správce: co-delat-kdyz/eskalace.md

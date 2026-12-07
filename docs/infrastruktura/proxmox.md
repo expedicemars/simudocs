@@ -37,10 +37,10 @@ Proxmox sám chodí do internetu přes `vmbr0` (síť nad OPNsense), ne přes OP
 | ID | Jméno | Systém | CPU / RAM / disk | Sítě | Start po zapnutí |
 |---|---|---|---|---|---|
 | 100 | **Cerberus** | [OPNsense](opnsense.md) – router, firewall | 2 / 4 GB / 32 GB | wan, velitelstvi, posadka | ano, **první** |
-| 102 | **Langara** | Linux – MQTT broker, web `:8000` | 4 / 8 GB / 256 GB | velitelstvi (`10.20.0.11`) | ano |
-| 103 | **Nova** | Linux – reverzní proxy caddy (`chat.emmc`, `telemetry.emmc`) | 1 / 4 GB / 32 GB | velitelstvi (`10.20.0.254`) | ano |
+| 102 | **Langara** | Debian – [aplikace v Dockeru](debian-app.md) (MQTT, chat, kamery, soubory) | 4 / 8 GB / 256 GB | velitelstvi (`10.20.0.11`) | ano |
+| 103 | **Nova** | Debian – [webová brána](nova.md) (Caddy, Tailscale) | 1 / 4 GB / 32 GB | velitelstvi (`10.20.0.254`) | ano |
 | 105 | **helios** | Debian 13 – [Grafana a monitoring](helios.md) | 4 / 4 GB / 50 GB | velitelstvi (`10.20.0.17`) | **ne** ⚠️ |
-| 107 | **Centauri** | Windows – DNS pro celou síť | 6 / 8 GB / 1 TB | velitelstvi (`10.20.0.16`) | ano |
+| 107 | **Centauri** | Windows – [AD, DNS, sdílené složky](ad-server.md) | 6 / 8 GB / 1 TB | velitelstvi (`10.20.0.16`) | ano |
 
 Ostatní (vypnuté) stroje jsou testovací a sem nepatří.
 

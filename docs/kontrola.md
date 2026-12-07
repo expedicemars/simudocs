@@ -13,7 +13,7 @@ Projdi body odshora. U každého je odkaz, co dělat, když nesedí.
 
 - [ ] Funguje internet ve velitelství (otevře se třeba <https://www.seznam.cz>) → jinak [Není internet](co-delat-kdyz/internet.md)
 - [ ] `nslookup chat.emmc` vrátí `10.20.0.254` → jinak [Nejdou jména](co-delat-kdyz/dns.md)
-- [ ] Otevře se <http://chat.emmc> → jinak [Chat nebo telemetry nejde](co-delat-kdyz/nova.md)
+- [ ] Otevře se <http://chat.emmc> → jinak [Web (chat, kamery, soubory) nejde](co-delat-kdyz/nova.md)
 - [ ] Tablet posádky dostane adresu `10.30.0.…` a otevře chat → jinak [Síť posádky](co-delat-kdyz/posadka.md)
 
 ## Mise

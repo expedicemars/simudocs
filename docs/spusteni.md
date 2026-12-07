@@ -17,7 +17,7 @@ Proxmox po startu sám zapne virtuální stroje v tomto pořadí:
 | 2 | **Cerberus** (OPNsense) | +1–2 min | síť, adresy (DHCP), internet |
 | 3 | **Centauri** (AD, DNS) | +3–5 min | přihlašování na počítače, jména `.emmc` |
 | 3 | **Langara** (aplikace, MQTT) | +1–2 min | skafandry a rover |
-| 3 | **Nova** | +1 min | `chat.emmc`, `telemetry.emmc` |
+| 3 | **Nova** | +1 min | weby `chat.emmc`, `kamery.emmc`, `files.emmc`, `grafana.emmc` a přístup zvenku |
 | – | **helios** (Grafana) | **nespustí se sám!** | Grafana |
 
 !!! warning "helios je potřeba zapnout ručně"

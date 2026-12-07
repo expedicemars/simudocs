@@ -62,5 +62,5 @@ Když uvidíš `*** ... nemůže najít chat.emmc` nebo `Vypršel časový limit
 | `10.20.0.11` | Langara (aplikace, MQTT) |
 | `10.20.0.16` | Centauri (AD, DNS) |
 | `10.20.0.17` | helios (Grafana) |
-| `10.20.0.254` | Nova (chat, telemetry) |
+| `10.20.0.254` | Nova (webová brána: chat, kamery, soubory, Grafana) |
 | `8.8.8.8` | server na internetu (Google) – na zkoušku internetu |

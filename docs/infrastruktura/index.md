@@ -7,14 +7,14 @@ flowchart TB
     INET((Internet)) --- OPN
     subgraph PVE[Fyzický server – Proxmox 10.20.0.2]
         OPN[Cerberus – OPNsense<br/>router / firewall]
-        LAN[Langara<br/>MQTT broker]
-        NOV[Nova<br/>caddy]
+        LAN[Langara<br/>aplikace, MQTT]
+        NOV[Nova<br/>webová brána]
         CEN[Centauri<br/>DNS]
         HEL[helios<br/>Grafana]
     end
     OPN --- VEL
     OPN --- POS
-    OPN -. VPN WireGuard .- WG[Správci zvenku<br/>10.21.0.0/24]
+    NOV -. Tailscale .- VPS[VPS na internetu<br/>*.emmc.krausj.cz]
     subgraph VEL[Síť velitelstvi 10.20.0.0/24]
         SK[Skafandry, počítače velitelství<br/>z DHCP]
     end
@@ -29,9 +29,9 @@ flowchart TB
 |---|---|---|---|
 | velitelstvi | `10.20.0.0/24` | `10.20.0.1` | servery, velitelství (EMMC), skafandry |
 | posadka | `10.30.0.0/24` | `10.30.0.1` | zařízení posádky; smí jen na novu a DNS |
-| VPN správců | `10.21.0.0/24` | `10.21.0.1` | přístup zvenku přes WireGuard |
+| VPN správců | `10.21.0.0/24` | `10.21.0.1` | WireGuard (bez veřejné IP jen omezeně) |
 
-Podrobnosti (DHCP, firewall, VPN) jsou na stránce [OPNsense](opnsense.md).
+Podrobnosti (DHCP, firewall, VPN) jsou na stránce [OPNsense](opnsense.md). Jak se na weby dostat z internetu, popisuje [Vzdálený přístup](vzdaleny-pristup.md).
 
 ## Stroje
 
@@ -39,10 +39,8 @@ Podrobnosti (DHCP, firewall, VPN) jsou na stránce [OPNsense](opnsense.md).
 |---|---|---|---|
 | Proxmox (`pve`) | hypervisor | `10.20.0.2`, web `:8006` | [Proxmox](proxmox.md) |
 | Cerberus (OPNsense) | router, firewall, DHCP, VPN | `10.20.0.1`, `10.30.0.1` | [OPNsense](opnsense.md) |
-| Langara | MQTT broker pro skafandry, rover a senzory; web `:8000` | `10.20.0.11` | [Helios](helios.md#co-se-z-mqtt-uklada) |
-| domain-controller | rezervace v DHCP, žádný běžící stroj | `10.20.0.15` | [AD](ad-server.md) |
-| Centauri | Windows, DNS pro celou síť | `10.20.0.16` | – |
+| Langara | aplikace v Dockeru: MQTT, chat, kamery, soubory, Mumble | `10.20.0.11` | [Langara](debian-app.md) |
+| Centauri | Windows: Active Directory, DNS, sdílené složky | `10.20.0.16` | [Centauri](ad-server.md) |
 | helios | Grafana, monitoring | `10.20.0.17` | [Helios](helios.md) |
-| Nova | reverzní proxy caddy (`chat.emmc`, `telemetry.emmc`) | `10.20.0.254` | – |
+| Nova | webová brána (Caddy) pro `chat.emmc`, `kamery.emmc`, `files.emmc`, `grafana.emmc`, Tailscale | `10.20.0.254` | [Nova](nova.md) |
 | DESKTOP-JQTJI0D | počítač s Windows (mimo Proxmox) | `10.20.0.13` | – |
-| Debian | aplikace | TODO | [Debian](debian-app.md) |

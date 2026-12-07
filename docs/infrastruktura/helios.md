@@ -181,11 +181,13 @@ Celý stav serveru jde zopakovat skripty ve složce `konfigurace/helios/` v repo
 
 ## Známé problémy a nápady
 
-- Ze sítě posádky (`10.30.0.0/24`) firewall na helios nepustí, takže Grafanu zatím otevřou jen zařízení ve velitelské síti. Řešení je na stránce [OPNsense](opnsense.md#firewall-co-kdo-smi).
+- Ze sítě posádky (`10.30.0.0/24`) jde Grafana jen přes Novu: <http://grafana.emmc> (zvenku <https://grafana.emmc.krausj.cz>, viz [Vzdálený přístup](vzdaleny-pristup.md)).
 - MQTT broker na 10.20.0.11 pouští klienty **bez hesla**. Kdokoli v síti tak může posílat falešná data nebo příkazy roveru.
 - Skafandry posílají data každou sekundu a InfluxDB je drží bez časového omezení (zhruba desítky MB za den). Po misi je můžeš smazat nebo nastavit bucketu `senzory` retenci.
 - Grafana nemá nastavené **upozornění** (alerting), protože v ostrovní síti není kam je posílat (e-mail, chat). Dá se doplnit, až bude kanál.
 - **OPNsense** a **Proxmox** se zatím jen pingají. Podrobné metriky by šly přidat:
     - OPNsense: plugin *os-node_exporter*, pak přidat `10.20.0.1:9100` do jobu `node` v `prometheus.yml`,
     - Proxmox: *prometheus-pve-exporter* s API tokenem.
-- Návod Rover a testovací ovladač mají zatím smyšlenou adresu MQTT serveru (`192.168.50.10`) se jménem a heslem. Skutečný broker je `10.20.0.11:1883`.
+- **Telegraf spadl 6. 12. 2026 v 15:04 a sám se nezvedl.** Při restartu Langary broker na chvíli odmítal spojení, Telegraf skončil a systemd ho po několika pokusech vzdal (*Start request repeated too quickly*). Do opravy: `sudo systemctl restart telegraf` po každém restartu Langary. Trvalá oprava: v `/etc/telegraf/telegraf.conf` u každého `[[inputs.mqtt_consumer]]` nastavit `startup_error_behavior = "retry"` a v systemd pro telegraf `Restart=always`, `RestartSec=10`, `StartLimitIntervalSec=0`.
+- **Firmware skafandrů 0.6 posílá data jinam.** Stav je teď v `skafandr/<id>/pocitac/stav` (dřív `mise/skafandr/<id>/stav`), helma v `skafandr/<id>/helmet/…`. Telegraf zatím odebírá staré téma, takže nová data skafandrů se do Grafany neukládají. Je potřeba upravit Telegraf (`01-install.sh`) a dashboardy (`gen_dashboards.py`).
+- Testovací ovladač roveru (`experimenty/ovladac`) má zatím smyšlenou adresu MQTT serveru (`192.168.50.10`). Skutečný broker je `10.20.0.11:1883`.
