@@ -23,7 +23,7 @@ Sama žádnou aplikaci nemá. Program **Caddy** podle jména webu přepošle po�
 | Uvnitř | Zvenku | Kam vede | Co to je |
 |---|---|---|---|
 | `chat.emmc` | `chat.emmc.krausj.cz` | Langara `:8000` | chat posádky s velitelstvím (simuchat) |
-| `kamery.emmc` | `kamery.emmc.krausj.cz` | Langara `:80` | kamery (ZoneMinder) |
+| `kamery.emmc` | `kamery.emmc.krausj.cz` | Langara `:8090` | [kamery – živý obraz](debian-app.md#kamery-zivy-obraz) (go2rtc) |
 | `files.emmc` | `files.emmc.krausj.cz` | Langara `:8087` | soubory (Filebrowser) |
 | `grafana.emmc` | `grafana.emmc.krausj.cz` | helios `:80` | [Grafana](helios.md) |
 

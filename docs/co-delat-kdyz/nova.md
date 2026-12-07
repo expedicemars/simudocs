@@ -5,7 +5,7 @@ Všechny weby `.emmc` jdou přes [Novu](../infrastruktura/nova.md):
 | Web | Co to je | Kde aplikace běží |
 |---|---|---|
 | <http://chat.emmc> | chat | Langara |
-| <http://kamery.emmc> | kamery (ZoneMinder) | Langara |
+| <http://kamery.emmc> | kamery (živý obraz) | Langara |
 | <http://files.emmc> | soubory (Filebrowser) | Langara + složky z Centauri |
 | <http://grafana.emmc> | Grafana | helios |
 

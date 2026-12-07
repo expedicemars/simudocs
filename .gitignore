@@ -2,3 +2,6 @@ site/
 
 # citlivé podklady (export OPNsense, přístupy) – nikdy necommitovat
 audit/
+
+# Zálohy OPNsense obsahují hesla a klíče
+config-OPNsense*.xml

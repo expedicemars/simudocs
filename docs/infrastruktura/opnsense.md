@@ -13,6 +13,8 @@ OPNsense je virtuální stroj na [Proxmoxu](proxmox.md). Propojuje ostrovní sí
 - Web: <https://10.20.0.1/> (z velitelské sítě). Certifikát je vlastní, prohlížeč bude varovat.
 - Účet: `root`. Kde je heslo, se ptej správce sítě. *(hesla sem nepiš)*
 
+Popis odpovídá záloze konfigurace ze 7. 12. 2026.
+
 ## Sítě (rozhraní)
 
 | Rozhraní | Název v OPNsense | Síť | Adresa OPNsense | K čemu |
@@ -42,15 +44,17 @@ Pevné adresy (rezervace podle MAC):
 | `10.20.0.254` | nova | [webová brána](nova.md) |
 | `10.30.0.22` | IPC | kamera (má povolený internet) |
 | `10.30.0.111` | Lenovo-Tab-M11 | tablet |
-| `10.30.0.114` | – | kamera sprcha |
-| `10.30.0.116` | – | kamera (druhá) |
+| `10.30.0.114` | – | kamera sprcha ([živý obraz](debian-app.md#kamery-zivy-obraz) „Kamera“) |
+| `10.30.0.116` | – | kamera druhá ([živý obraz](debian-app.md#kamery-zivy-obraz) „Kamera – bio“) |
+| `10.30.0.146` | chuangmi_camera_ipc019 | kamera Xiaomi (má povolený internet) |
+| `10.30.0.147` | chuangmi_camera_ipc019 | kamera Xiaomi (má povolený internet) |
 
 Skafandry nemají rezervované adresy. Se starším firmwarem byly v síti velitelstvi (`10.20.0.…`), s firmwarem 0.6 hlásí adresy `10.30.0.…` (síť posádky).
 
 ## DNS
 
 - Klienti dostávají DNS server **centauri (10.20.0.16)**, ne OPNsense.
-- Na OPNsense běží Unbound s vlastními záznamy `chat.emmc` a `telemetry.emmc` → `10.20.0.254` (nova). `telemetry.emmc` je pozůstatek, na Nově žádný takový web není; `kamery`, `files` a `grafana` tu chybí. Klienti je uvidí, jen pokud centauri přeposílá dotazy na OPNsense.
+- Na OPNsense běží Unbound s vlastními záznamy `chat.emmc`, `kamery.emmc`, `files.emmc`, `grafana.emmc` (a testovací `kokot.vyvlecka`) → `10.20.0.254` (nova). Klienti je uvidí, jen pokud centauri přeposílá dotazy na OPNsense. Nový web je proto potřeba přidat na centauri, tady je jen jako záloha (*Services → Unbound DNS → Overrides*).
 - Sám OPNsense se ptá na `8.8.8.8` a `8.8.4.4`, takže bez internetu nic mimo síť nepřeloží.
 - V konfiguraci zůstaly záznamy pro Dnsmasq (`caddy.emmc`, `chat.emmc`, `EMMC`), ale Dnsmasq je vypnutý, takže se nepoužívají.
 
@@ -61,20 +65,22 @@ Skafandry nemají rezervované adresy. Se starším firmwarem byly v síti velit
 | velitelstvi | kamkoli | ano (výchozí pravidlo) |
 | VPN správců (`10.21.0.0/24`) | kamkoli | ano |
 | posadka | nova `10.20.0.254` | ano (všechny weby `.emmc`) |
+| posadka | Langara `10.20.0.11` | ano, všechny porty (pravidlo *mqtt*, kvůli skafandrům) |
 | posadka | centauri `10.20.0.16` | ano (DNS) |
 | posadka – kamera `10.30.0.22` | internet | ano |
-| posadka | **cokoli jiného** (internet, přímé adresy serverů, MQTT…) | **ne** (viz poznámka o skafandrech níže) |
+| posadka – kamery Xiaomi `10.30.0.146`, `.147` (alias `Xiaomi_kamery`) | internet | ano |
+| posadka | **cokoli jiného** (internet, helios, Proxmox, OPNsense…) | **ne** |
 | internet | WireGuard (port 51820) | ano |
 | internet, port 80 | Langara `10.20.0.11:8000` | ano (přesměrování portu) |
 | VPN wg_client, port 80 | Langara `10.20.0.11:8080` | ano (přesměrování portu) |
 
-V konfiguraci jsou i vypnutá pravidla, která se dají v případě potřeby zapnout: *pristup posadky k netu*, *povoleni komunikace na esp*, internet pro tablet.
+V konfiguraci jsou i vypnutá pravidla, která se dají v případě potřeby zapnout: *pristup posadky k netu* (internet pro celou síť posádky) a internet pro tablet `10.30.0.111` a pro `10.30.0.107`. Alias `esp32` (`docs.espressif.com`) zůstal po zrušeném pravidle a nepoužívá se.
 
 !!! info "Posádka a Grafana"
     Ze sítě posádky jde Grafana jen přes Novu: <http://grafana.emmc>. Přímá adresa `10.20.0.17` z ní nejde a nemusí.
 
-!!! question "Skafandry v síti posádky"
-    Skafandry s firmwarem 0.6 mají adresy `10.30.0.…` a přitom posílají data na MQTT `10.20.0.11:1883`. Podle exportu konfigurace z 5. 12. to firewall nepouští, takže pravidlo pro skafandry vzniklo později (nebo je zapnuté *povoleni komunikace na esp*). Ověř v *Firewall → Rules → posadka* a doplň sem.
+!!! info "Skafandry v síti posádky"
+    Skafandry s firmwarem 0.6 mají adresy `10.30.0.…` a posílají data na MQTT `10.20.0.11:1883`. Pouští je pravidlo *mqtt* (*Firewall → Rules → posadka*). Pravidlo není omezené jen na port 1883, takže ze sítě posádky jdou i ostatní aplikace na Langaře (např. přímo <http://10.20.0.11:8090>).
 
 ## VPN (WireGuard)
 
@@ -91,5 +97,6 @@ V konfiguraci jsou i vypnutá pravidla, která se dají v případě potřeby za
 
 ## Známé problémy
 
+- Pravidlo *mqtt* pouští síť posádky na **všechny** porty Langary, včetně SSH a Webminu. Bezpečnější je omezit ho na port `1883`, ale pak posádka uvidí ostatní aplikace na Langaře jen přes Novu (`*.emmc`), což stačí.
 - Doménový řadič (`10.20.0.15`) při kontrole 5. 12. 2026 neodpovídal na ping.
 - Jméno `helios.emmc` se nepřeloží, protože na centauri chybí DNS záznam. Grafana je zatím na <http://10.20.0.17/>.

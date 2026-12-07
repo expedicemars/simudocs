@@ -21,7 +21,7 @@ flowchart LR
 | Adresa | Co to je |
 |---|---|
 | <https://chat.emmc.krausj.cz> | chat |
-| <https://kamery.emmc.krausj.cz> | kamery (ZoneMinder) |
+| <https://kamery.emmc.krausj.cz> | kamery (živý obraz) |
 | <https://files.emmc.krausj.cz> | soubory (Filebrowser) |
 | <https://grafana.emmc.krausj.cz> | Grafana |
 

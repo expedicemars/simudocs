@@ -8,7 +8,7 @@ Nejdřív ověř, že funguje síť uvnitř simulátoru: otevře se Proxmox <htt
 [Ne](nejde-sit.md){ .md-button }
 
 !!! info "Posádka internet nemá schválně"
-    Síť posádky (`10.30.0.…`) do internetu nesmí, kromě kamery. To je záměr, ne chyba.
+    Síť posádky (`10.30.0.…`) do internetu nesmí, kromě kamer `10.30.0.22`, `10.30.0.146` a `10.30.0.147`. To je záměr, ne chyba.
 
 
 ---

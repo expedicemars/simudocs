@@ -20,8 +20,8 @@ Langara je aplikační server (Debian 12, TurnKey Linux), virtuální stroj **10
 | **Velitelství skafandrů** – MQTT broker (Mosquitto 2.0.20) | `/root/skafandry/pocitac/velitelstvi` | `1883` (MQTT), `9001` (WebSocket) | – | komunikace skafandrů, roveru a ovladačů; z něj bere data [Grafana](helios.md) |
 | **Velitelství skafandrů** – webové rozhraní (nginx) | tamtéž | `8080` | <http://10.20.0.11:8080> | přehled a ovládání skafandrů, scénáře poruch, alarmy, OTA aktualizace firmware |
 | **Chat** (simuchat-flask) | `/root/simuchat-flask` | `8000` | `chat.emmc` | chat posádky s velitelstvím |
-| **Kamery** (ZoneMinder + MariaDB) | `/root/zoneminder` | `80` | `kamery.emmc` | záznam a sledování kamer |
-| **Kamery – živý obraz** (go2rtc + nginx) | `/root/kamery` | `8090` (web), `8555` (WebRTC) | <http://10.20.0.11:8090> | dvě kamery naživo s přepínáním kvality, viz [níže](#kamery-zivy-obraz) |
+| **Kamery – živý obraz** (go2rtc + nginx) | `/root/kamery` | `8090` (web), `8555` (WebRTC) | `kamery.emmc` | dvě kamery naživo s přepínáním kvality, viz [níže](#kamery-zivy-obraz) |
+| ~~Kamery – ZoneMinder~~ (**zastaveno**) | `/root/zoneminder` | (`80`) | – | starý záznam kamer, vypnutý 7. 12. 2026, data zůstala v `/root/zoneminder/zm` |
 | **Soubory** (Filebrowser) | `/root/filebrowser` | `8087` | `files.emmc` | sdílené složky z Centauri přes web |
 | **Hlas** (Mumble server) | `/root/mumble` | `64738` (TCP i UDP) | – | hlasové spojení (klient Mumble) |
 
@@ -58,9 +58,9 @@ Když Centauri neběží, složky ve Filebrowseru jsou prázdné nebo hlásí ch
 
 ### Kamery – živý obraz
 
-Jednoduchý web, který ukazuje obě kamery vedle sebe. Vznikl jako náhrada za ZoneMinder, který blbne. ZoneMinder zatím běží dál.
+Jednoduchý web, který ukazuje obě kamery vedle sebe. Nahradil ZoneMinder, který blbnul. ZoneMinder je od 7. 12. 2026 zastavený (`docker compose down`), jeho data a nastavení zůstala v `/root/zoneminder/zm`. Znovu by se spustil `cd /root/zoneminder && docker compose up -d`.
 
-- Adresa: <http://10.20.0.11:8090>. U každé kamery jde přepnout kvalita, nahoře pro obě najednou.
+- Adresa: <http://kamery.emmc> (přes [Novu](nova.md)), přímo <http://10.20.0.11:8090>. U každé kamery jde přepnout kvalita, nahoře pro obě najednou.
 - `go2rtc` bere RTSP z kamer a posílá ho do prohlížeče (WebRTC, když to nejde, tak MSE přes WebSocket). Ke kameře se připojí, jen když se někdo dívá.
 - `nginx` na portu `8090` servíruje stránku a ven pouští jen video (`/api/ws`). Seznam kamer s hesly (`/api/streams`) je zvenku zablokovaný.
 - Přihlášení ke kamerám je v `/root/kamery/.env` (čte jen root).
@@ -83,18 +83,7 @@ Všechny kvality jsou H.264, prohlížeč je přehraje bez překódování.
 
 Na stránce se chyba ukáže přímo v okně kamery (např. `dial tcp 10.30.0.116:554: i/o timeout`).
 
-**Přístup přes Novu** (jméno `video.emmc`): do `/etc/caddy/Caddyfile` na [Nově](nova.md) přidej
-
-```
-video.emmc:80 {
-    reverse_proxy 10.20.0.11:8090
-}
-video.emmc.krausj.cz:80 {
-    reverse_proxy 10.20.0.11:8090
-}
-```
-
-a postupuj podle [Přidání nového webu](nova.md#pridani-noveho-webu) (DNS na Centauri, VPS). Přes Novu jde video vždy přes WebSocket (MSE), protože WebRTC by potřebovalo přímý přístup na Langaru `:8555`. Zpoždění je pak o něco větší, ale funguje to i ze sítě posádky a zvenku.
+**Přístup přes Novu:** `kamery.emmc` i `kamery.emmc.krausj.cz` vedou na [Nově](nova.md) na `10.20.0.11:8090`. Přes Novu jde video přes WebSocket (MSE), protože WebRTC potřebuje přímý přístup na Langaru `:8555`. Zpoždění je pak o něco větší, ale funguje to i zvenku. go2rtc má kvůli tomu vypnutou kontrolu původu stránky (`origin: "*"`), jinak by video pod jménem z Novy nešlo.
 
 ## Běžné úkony
 
@@ -106,7 +95,7 @@ cd /root/<aplikace> && docker compose restart   # restart jedné aplikace
 cd /root/<aplikace> && docker compose logs --tail 50   # proč nejde
 ```
 
-`<aplikace>` je `filebrowser`, `kamery`, `mumble`, `simuchat-flask`, `zoneminder`, nebo `skafandry/pocitac/velitelstvi`.
+`<aplikace>` je `filebrowser`, `kamery`, `mumble`, `simuchat-flask`, nebo `skafandry/pocitac/velitelstvi`.
 
 Co právě chodí přes MQTT:
 
@@ -117,6 +106,6 @@ mosquitto_sub -h 10.20.0.11 -t 'skafandr/#' -t 'rover/#' -v
 ## Známé problémy
 
 - MQTT broker nemá heslo.
-- ZoneMinder blbne. Pro sledování naživo používej [Kamery – živý obraz](#kamery-zivy-obraz).
-- Filebrowser a ZoneMinder používají obraz `latest`, takže se při novém stažení můžou nečekaně aktualizovat.
+- Kamery se nenahrávají. ZoneMinder, který nahrával, je zastavený a nový web ukazuje jen živý obraz.
+- Filebrowser používá obraz `latest`, takže se při novém stažení můžou nečekaně aktualizovat.
 - Testovací ovladač roveru (`experimenty/ovladac`) má zatím smyšlenou adresu MQTT serveru (`192.168.50.10`). Skutečný je `10.20.0.11:1883`.

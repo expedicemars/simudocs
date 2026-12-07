@@ -1,6 +1,6 @@
 # Tablety a kamery posádky
 
-Síť posádky (`10.30.0.…`) smí **jen** na Novu (weby `chat.emmc`, `kamery.emmc`, `files.emmc`, `grafana.emmc`) a na DNS. Internet ani přímé adresy serverů (např. `10.20.0.17`) z ní nejdou. To je záměr, posádka musí používat jména `.emmc`.
+Síť posádky (`10.30.0.…`) smí **jen** na Novu (weby `chat.emmc`, `kamery.emmc`, `files.emmc`, `grafana.emmc`), na DNS a na Langaru (MQTT pro skafandry). Internet ani ostatní servery (např. `10.20.0.17`) z ní nejdou. To je záměr, posádka musí používat jména `.emmc`.
 
 **Co nejde?**
 

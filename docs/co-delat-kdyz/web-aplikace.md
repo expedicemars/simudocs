@@ -13,7 +13,7 @@ Nova požadavek přijala, ale aplikace za ní neodpovídá. Restartuj aplikaci p
     | Web | Příkaz |
     |---|---|
     | `chat.emmc` | `cd /root/simuchat-flask && docker compose up -d && docker compose restart` |
-    | `kamery.emmc` | `cd /root/zoneminder && docker compose up -d && docker compose restart` |
+    | `kamery.emmc` | `cd /root/kamery && docker compose up -d && docker compose restart` |
     | `files.emmc` | `cd /root/filebrowser && docker compose up -d && docker compose restart` |
 
 4. Počkej 1 minutu a web obnov.
