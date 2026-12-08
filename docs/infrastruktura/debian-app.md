@@ -61,17 +61,28 @@ Když Centauri neběží, složky ve Filebrowseru jsou prázdné nebo hlásí ch
 Jednoduchý web, který ukazuje obě kamery vedle sebe. Nahradil ZoneMinder, který blbnul. ZoneMinder je od 7. 12. 2026 zastavený (`docker compose down`), jeho data a nastavení zůstala v `/root/zoneminder/zm`. Znovu by se spustil `cd /root/zoneminder && docker compose up -d`.
 
 - Adresa: <http://kamery.emmc> (přes [Novu](nova.md)), přímo <http://10.20.0.11:8090>. U každé kamery jde přepnout kvalita, nahoře pro obě najednou.
-- `go2rtc` bere RTSP z kamer a posílá ho do prohlížeče (WebRTC, když to nejde, tak MSE přes WebSocket). Ke kameře se připojí, jen když se někdo dívá.
+- `go2rtc` bere RTSP z kamer a posílá ho do prohlížeče (WebRTC, když to nejde, tak MSE přes WebSocket). Ke kameře se připojí, jen když se někdo dívá. Jeho API (`127.0.0.1:1984`) je dostupné jen na Langaře.
 - `nginx` na portu `8090` servíruje stránku a ven pouští jen video (`/api/ws`). Seznam kamer s hesly (`/api/streams`) je zvenku zablokovaný.
 - Přihlášení ke kamerám je v `/root/kamery/.env` (čte jen root).
 - Kopie konfigurace (bez hesla) a postup postavení od nuly: `konfigurace/langara/kamery` v tomto repozitáři.
 
-| Kamera | Adresa | HD (`video1`) | SD (`video2`, výchozí) | Nízká (`video3`) |
-|---|---|---|---|---|
-| Kamera | `10.30.0.114` | 1280×720 | 720×576 | 352×288 |
-| Kamera – bio | `10.30.0.116` | stejné cesty | | |
+| Kamera | Adresa |
+|---|---|
+| Kamera (sprcha) | `10.30.0.114` |
+| Kamera – bio | `10.30.0.116` |
 
-Všechny kvality jsou H.264, prohlížeč je přehraje bez překódování.
+Obě kamery jsou Uniview IPC312SR a mají stejně nastavené 3 streamy (H.264, 25 fps):
+
+| Tlačítko | Stream | Rozlišení |
+|---|---|---|
+| **HD** | `video1` | 1280×720 |
+| **SD** (výchozí) | `video2` | 720×576 |
+| **Nízká** | `video3` | 352×288 |
+
+- Streamy se nastavují ve webu kamery (`http://10.30.0.114`, `http://10.30.0.116`). Když se tam změní (jiný počet nebo rozlišení), je potřeba upravit i `go2rtc.yaml` a `web/index.html`.
+- Jaké streamy kamera právě nabízí, zjistíš na Langaře: `curl -s "http://127.0.0.1:1984/api/onvif?src=onvif://admin:HESLO@10.30.0.116"`.
+- Seznam kamer a kvalit na stránce je v `web/index.html` (proměnná `CAMS`), adresy streamů v `go2rtc.yaml`. Názvy streamů v obou souborech se musí shodovat.
+- Prohlížeč streamy přehraje bez překódování.
 
 **Když nejde obraz:**
 

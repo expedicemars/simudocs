@@ -27,6 +27,8 @@ flowchart LR
 
 Přihlašovací údaje pro VPS má správce. *(hesla sem nepiš)*
 
+Přihlášení je jednoduché okno prohlížeče se jménem a heslem (HTTP Basic). Otevři web v běžném prohlížeči (Chrome, Firefox, Safari). Prohlížeče zabudované v jiných aplikacích okno často neukážou a zobrazí jen prázdnou stránku.
+
 ## Co musí fungovat
 
 1. Internet v simulátoru (OPNsense → `WAN_GW` online).

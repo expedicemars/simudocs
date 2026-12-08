@@ -31,15 +31,25 @@
   <h1>Kamery</h1>
   <span class="hint">Všechny:</span>
   <div class="q" id="all">
-    <button data-q="hd">HD 720p</button><button data-q="sd">SD 576p</button><button data-q="ld">Nízká</button>
+    <button data-level="3">Vysoká</button><button data-level="2">Střední</button><button data-level="1">Nízká</button>
   </div>
 </header>
-<main class="grid">
-  <section class="cam" data-cam="kamera" data-name="Kamera"></section>
-  <section class="cam" data-cam="bio" data-name="Kamera – bio"></section>
-</main>
+<main class="grid" id="grid"></main>
 <script>
-  const DEFAULT_Q = 'sd';
+  // Kamery a jejich kvality. "stream" = název v go2rtc.yaml, "level" = 3 vysoká, 2 střední, 1 nízká.
+  const CAMS = [
+    { id: 'kamera', name: 'Kamera', def: 'kamera_sd', q: [
+      { stream: 'kamera_hd', label: 'HD',      level: 3 },
+      { stream: 'kamera_sd', label: 'SD',      level: 2 },
+      { stream: 'kamera_ld', label: 'Nízká',   level: 1 },
+    ]},
+    { id: 'bio', name: 'Kamera – bio', def: 'bio_sd', q: [
+      { stream: 'bio_hd',    label: 'HD',      level: 3 },
+      { stream: 'bio_sd',    label: 'SD',      level: 2 },
+      { stream: 'bio_ld',    label: 'Nízká',   level: 1 },
+    ]},
+  ];
+
   const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 
@@ -48,34 +58,45 @@
     return `${proto}//${location.host}/api/ws?src=${stream}`;
   }
 
-  function setQuality(sec, q) {
-    const cam = sec.dataset.cam;
-    sec.querySelectorAll('.q button').forEach(b => b.classList.toggle('on', b.dataset.q === q));
+  function play(cam, sec, stream) {
+    sec.querySelectorAll('.q button').forEach(b => b.classList.toggle('on', b.dataset.stream === stream));
     const view = sec.querySelector('.view');
     view.innerHTML = '';
     const v = document.createElement('video-stream');
     v.setAttribute('mode', 'webrtc,mse,hls,mjpeg');
     view.appendChild(v);
-    v.src = wsUrl(`${cam}_${q}`);
-    set('q_' + cam, q);
+    v.src = wsUrl(stream);
+    set('q_' + cam.id, stream);
   }
 
-  document.querySelectorAll('.cam').forEach(sec => {
+  // nejbližší dostupná kvalita k požadované úrovni (při shodě ta nižší)
+  function nearest(cam, level) {
+    return [...cam.q].sort((a, b) =>
+      Math.abs(a.level - level) - Math.abs(b.level - level) || a.level - b.level)[0].stream;
+  }
+
+  const grid = document.getElementById('grid');
+  const secs = CAMS.map(cam => {
+    const sec = document.createElement('section');
+    sec.className = 'cam';
     sec.innerHTML = `
       <div class="bar">
-        <b>${sec.dataset.name}</b>
-        <div class="q"><button data-q="hd">HD</button><button data-q="sd">SD</button><button data-q="ld">Nízká</button></div>
+        <b>${cam.name}</b>
+        <div class="q">${cam.q.map(x => `<button data-stream="${x.stream}">${x.label}</button>`).join('')}</div>
         <button class="fs" title="Celá obrazovka">⛶</button>
       </div>
       <div class="view"></div>`;
-    sec.querySelectorAll('.q button').forEach(b => b.onclick = () => setQuality(sec, b.dataset.q));
+    grid.appendChild(sec);
+    sec.querySelectorAll('.q button').forEach(b => b.onclick = () => play(cam, sec, b.dataset.stream));
     sec.querySelector('.fs').onclick = () => sec.querySelector('.view').requestFullscreen?.();
-    customElements.whenDefined('video-stream').then(() =>
-      setQuality(sec, get('q_' + sec.dataset.cam) || DEFAULT_Q));
+    const saved = get('q_' + cam.id);
+    const start = cam.q.some(x => x.stream === saved) ? saved : cam.def;
+    customElements.whenDefined('video-stream').then(() => play(cam, sec, start));
+    return [cam, sec];
   });
 
   document.querySelectorAll('#all button').forEach(b => b.onclick = () =>
-    document.querySelectorAll('.cam').forEach(sec => setQuality(sec, b.dataset.q)));
+    secs.forEach(([cam, sec]) => play(cam, sec, nearest(cam, +b.dataset.level))));
 </script>
 </body>
 </html>

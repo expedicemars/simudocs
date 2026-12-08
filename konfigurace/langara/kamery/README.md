@@ -6,9 +6,9 @@ Na Langaře leží v `/root/kamery`. Popis: `docs/infrastruktura/debian-app.md`,
 | Soubor | Co dělá |
 |---|---|
 | `docker-compose.yml` | dva kontejnery: `go2rtc` (video z kamer) a `web` (nginx, port 8090) |
-| `go2rtc.yaml` | adresy kamer a kvalit (hd/sd/ld) |
+| `go2rtc.yaml` | adresy streamů kamer (obě kamery video1–3: HD, SD, nízká) |
 | `nginx.conf` | stránka + propouští ven jen video (`/api/ws`), ne seznam kamer s hesly |
-| `web/index.html` | stránka se dvěma kamerami a přepínačem kvality |
+| `web/index.html` | stránka se dvěma kamerami a přepínačem kvality; seznam kamer a kvalit je v proměnné `CAMS` |
 | `.env.example` | šablona přihlášení ke kamerám |
 
 ## Postavení od nuly
