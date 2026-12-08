@@ -119,7 +119,7 @@
             "type": "influxdb",
             "uid": "influx-senzory"
           },
-          "query": "from(bucket: \"senzory\")\n  |> range(start: -7d)\n  |> filter(fn: (r) => (r._measurement == \"skafandr\" and r._field == \"uptime_s\")\n      or r._measurement == \"senzory\" or r._measurement == \"senzory_json\")\n  |> last()\n  |> map(fn: (r) => ({zdroj: (if r._measurement == \"skafandr\" then \"skafandr \" + r.id\n                              else if r._measurement == \"senzory\" then r.misto + \" · \" + r.velicina\n                              else r.misto + \" · \" + r._field),\n                      \"naposledy\": r._time,\n                      \"před (s)\": float(v: uint(v: now()) - uint(v: r._time)) / 1000000000.0}))\n  |> group()\n  |> sort(columns: [\"před (s)\"], desc: true)"
+          "query": "from(bucket: \"senzory\")\n  |> range(start: -7d)\n  |> filter(fn: (r) => ((r._measurement == \"skafandr\" or r._measurement == \"helma\") and r._field == \"uptime_s\")\n      or r._measurement == \"senzory\" or r._measurement == \"senzory_json\")\n  |> last()\n  |> map(fn: (r) => ({zdroj: (if r._measurement == \"skafandr\" then \"skafandr \" + r.id\n                              else if r._measurement == \"helma\" then \"helma \" + r.id\n                              else if r._measurement == \"senzory\" then r.misto + \" · \" + r.velicina\n                              else r.misto + \" · \" + r._field),\n                      \"naposledy\": r._time,\n                      \"před (s)\": float(v: uint(v: now()) - uint(v: r._time)) / 1000000000.0}))\n  |> group()\n  |> sort(columns: [\"před (s)\"], desc: true)"
         }
       ],
       "fieldConfig": {

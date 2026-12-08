@@ -73,7 +73,7 @@ Zvenku jsou dostupné jen Grafana (80) a SSH (22). Ostatní služby poslouchají
 
 Uživatel `posadka` má roli *Viewer* a složku **Správa sítě** vůbec nevidí.
 
-Barvy hodnot skafandru odpovídají mezím, které skafandr posílá v `mise/skafandr/<id>/info`: zelená je v pořádku, oranžová varování, červená kritická. Když se meze ve firmwaru změní, uprav je v `konfigurace/helios/gen_dashboards.py` (seznam `HODNOTY`).
+Barvy hodnot skafandru odpovídají mezím, které skafandr posílá v `skafandr/<id>/pocitac/info`: zelená je v pořádku, oranžová varování, červená kritická. Když se meze ve firmwaru změní, uprav je v `konfigurace/helios/gen_dashboards.py` (seznam `HODNOTY`).
 
 Dashboardy se načítají ze souborů v `/var/lib/grafana/dashboards/{posadka,sit}/`. Jdou upravovat i přímo v Grafaně, ale **Uložit** v Grafaně změnu do souboru nezapíše. Trvalou změnu udělej takto: *Export → JSON*, přepiš tím soubor na serveru a restartuj Grafanu (`systemctl restart grafana-server`). Zdroj dashboardů je taky v repozitáři, ve složce `konfigurace/helios/`.
 
@@ -81,14 +81,15 @@ Dashboardy se načítají ze souborů v `/var/lib/grafana/dashboards/{posadka,si
 
 | Téma | Obsah | Kam se uloží (InfluxDB, bucket `senzory`) |
 |---|---|---|
-| `mise/skafandr/<id>/stav` | JSON zhruba 1× za sekundu | měření `skafandr`, tag `id`; pole `h_*` (kyslík, CO₂, tlak, tep…), `zbyva_s_*`, `eva_stav`, `eva_cas_s`, `alarm_uroven`, `alarm_text`, `sit_rssi`, `uptime_s` |
-| `mise/skafandr/<id>/online` | `1` / `0` | měření `stav`, tag `topic` |
+| `skafandr/<id>/pocitac/stav` | JSON zhruba 1× za sekundu (firmware 0.6) | měření `skafandr`, tag `id`; pole `h_*` (kyslík, CO₂, tlak, tep…), `zbyva_s_*`, `eva_stav`, `eva_cas_s`, `alarm_uroven`, `alarm_text`, `sit_rssi`, `uptime_s` |
+| `skafandr/<id>/helmet/telemetry` | JSON z počítače v helmě | měření `helma`, tag `id`; pole `cpu_temp_c`, `load1`, `mem_avail_mb`, `wifi_dbm`, `throttled`, `uptime_s` |
+| `skafandr/<id>/pocitac/online` | `1` / `0` | měření `stav`, tag `topic` |
 | `rover/online`, `rover/state` | `online`/`offline`, `FORWARD`/`STOP`… | měření `stav`, tag `topic` |
-| `rover/control/<ovladač>/online` | `online`/`offline` | měření `stav`, tag `topic` |
+| `rover/control/<ovladač>/online`, `rover/control/active` | `online`/`offline`, jméno ovladače, který rover právě řídí | měření `stav`, tag `topic` |
 | `senzory/<místo>/<veličina>` | jen číslo, např. `21.5` | měření `senzory`, tagy `misto`, `velicina` |
 | `senzory_json/<místo>` | např. `{"teplota": 21.5, "vlhkost": 40}` | měření `senzory_json`, tag `misto` |
 
-Ostatní témata (`…/info`, `…/svetla/…`, příkazy) se neukládají. Statistiky brokeru (`$SYS/broker/…`) jdou do bucketu `system`.
+Ostatní témata (`…/info`, světla a ventilátory helmy, příkazy) se neukládají. Starý formát `mise/skafandr/…` (firmware 0.4) se od 8. 12. 2026 neodebírá. Statistiky brokeru (`$SYS/broker/…`) jdou do bucketu `system`.
 
 ### Jak poslat data z nového senzoru
 
@@ -188,6 +189,7 @@ Celý stav serveru jde zopakovat skripty ve složce `konfigurace/helios/` v repo
 - **OPNsense** a **Proxmox** se zatím jen pingají. Podrobné metriky by šly přidat:
     - OPNsense: plugin *os-node_exporter*, pak přidat `10.20.0.1:9100` do jobu `node` v `prometheus.yml`,
     - Proxmox: *prometheus-pve-exporter* s API tokenem.
-- **Telegraf spadl 6. 12. 2026 v 15:04 a sám se nezvedl.** Při restartu Langary broker na chvíli odmítal spojení, Telegraf skončil a systemd ho po několika pokusech vzdal (*Start request repeated too quickly*). Do opravy: `sudo systemctl restart telegraf` po každém restartu Langary. Trvalá oprava: v `/etc/telegraf/telegraf.conf` u každého `[[inputs.mqtt_consumer]]` nastavit `startup_error_behavior = "retry"` a v systemd pro telegraf `Restart=always`, `RestartSec=10`, `StartLimitIntervalSec=0`.
-- **Firmware skafandrů 0.6 posílá data jinam.** Stav je teď v `skafandr/<id>/pocitac/stav` (dřív `mise/skafandr/<id>/stav`), helma v `skafandr/<id>/helmet/…`. Telegraf zatím odebírá staré téma, takže nová data skafandrů se do Grafany neukládají. Je potřeba upravit Telegraf (`01-install.sh`) a dashboardy (`gen_dashboards.py`).
+- Mezi 6. 12. 2026 15:04 a 8. 12. 2026 16:32 se nic neukládalo: Telegraf spadl při restartu Langary a firmware 0.6 navíc začal posílat data jinam. Opraveno: Telegraf se při nedostupném brokeru zkouší připojit znovu (`startup_error_behavior = "retry"`) a systemd ho vždy restartuje (`/etc/systemd/system/telegraf.service.d/override.conf`). Původní konfigurace je v `/etc/telegraf/telegraf.conf.pred-fw06`.
+- Údaje z helmy (měření `helma`) se ukládají, ale zatím nemají vlastní panel. V dashboardu **MQTT broker a toky dat** je vidět jen, kdy helma naposledy poslala data.
+- Admin heslo Grafany v `/root/monitoring-credentials.env` už neplatí (8. 12. 2026), někdo ho v Grafaně změnil. Nové heslo zapiš do souboru, aby fungovaly skripty a obnova.
 - Testovací ovladač roveru (`experimenty/ovladac`) má zatím smyšlenou adresu MQTT serveru (`192.168.50.10`). Skutečný broker je `10.20.0.11:1883`.

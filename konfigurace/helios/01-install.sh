@@ -64,11 +64,12 @@ cat >/etc/telegraf/telegraf.conf <<'EOF'
   flush_interval = "5s"
   omit_hostname = true
 
-# Skafandry: mise/skafandr/<id>/stav, JSON zhruba 1x za sekundu.
+# Skafandry (firmware 0.6): skafandr/<id>/pocitac/stav, JSON zhruba 1x za sekundu.
 # Z JSONu se berou hodnoty "h" (kyslík, CO2, tep…), "zbyva_s", stav EVA, alarm, signál WiFi.
 [[inputs.mqtt_consumer]]
   servers = ["${MQTT_BROKER}"]
-  topics = ["mise/skafandr/+/stav"]
+  startup_error_behavior = "retry"
+  topics = ["skafandr/+/pocitac/stav"]
   client_id = "helios-telegraf-skafandr"
   data_format = "json"
   json_string_fields = ["eva_stav", "alarm_text"]
@@ -76,13 +77,28 @@ cat >/etc/telegraf/telegraf.conf <<'EOF'
   fieldinclude = ["h_*", "zbyva_s_*", "sit_rssi", "uptime_s", "alarm_uroven", "alarm_text", "eva_stav", "eva_cas_s"]
   tagexclude = ["topic"]
   [[inputs.mqtt_consumer.topic_parsing]]
-    topic = "mise/skafandr/+/stav"
-    tags = "_/_/id/_"
+    topic = "skafandr/+/pocitac/stav"
+    tags = "_/id/_/_"
 
-# Stav spojení (online/offline) skafandrů, roveru a ovladačů roveru, stav pohybu roveru
+# Helmy skafandrů: skafandr/<id>/helmet/telemetry (Raspberry Pi v helmě)
 [[inputs.mqtt_consumer]]
   servers = ["${MQTT_BROKER}"]
-  topics = ["mise/skafandr/+/online", "rover/online", "rover/state", "rover/control/+/online"]
+  startup_error_behavior = "retry"
+  topics = ["skafandr/+/helmet/telemetry"]
+  client_id = "helios-telegraf-helma"
+  data_format = "json"
+  name_override = "helma"
+  fieldinclude = ["uptime_s", "cpu_temp_c", "load1", "mem_avail_mb", "wifi_dbm", "throttled"]
+  tagexclude = ["topic"]
+  [[inputs.mqtt_consumer.topic_parsing]]
+    topic = "skafandr/+/helmet/telemetry"
+    tags = "_/id/_/_"
+
+# Stav spojení (online/offline) skafandrů, roveru a ovladačů roveru, stav pohybu roveru, kdo rover ovládá
+[[inputs.mqtt_consumer]]
+  servers = ["${MQTT_BROKER}"]
+  startup_error_behavior = "retry"
+  topics = ["skafandr/+/pocitac/online", "rover/online", "rover/state", "rover/control/+/online", "rover/control/active"]
   client_id = "helios-telegraf-stav"
   data_format = "value"
   data_type = "string"
@@ -91,6 +107,7 @@ cat >/etc/telegraf/telegraf.conf <<'EOF'
 # Další senzory (experimenty, habitat…): senzory/<misto>/<velicina>, obsah = číslo
 [[inputs.mqtt_consumer]]
   servers = ["${MQTT_BROKER}"]
+  startup_error_behavior = "retry"
   topics = ["senzory/+/+"]
   client_id = "helios-telegraf-senzory"
   data_format = "value"
@@ -104,6 +121,7 @@ cat >/etc/telegraf/telegraf.conf <<'EOF'
 # Další senzory v JSON: senzory_json/<misto>, obsah např. {"teplota":21.5,"vlhkost":40}
 [[inputs.mqtt_consumer]]
   servers = ["${MQTT_BROKER}"]
+  startup_error_behavior = "retry"
   topics = ["senzory_json/+"]
   client_id = "helios-telegraf-senzory-json"
   data_format = "json"
@@ -116,6 +134,7 @@ cat >/etc/telegraf/telegraf.conf <<'EOF'
 # Statistiky MQTT brokeru ($SYS)
 [[inputs.mqtt_consumer]]
   servers = ["${MQTT_BROKER}"]
+  startup_error_behavior = "retry"
   topics = ["$SYS/broker/clients/connected", "$SYS/broker/messages/received", "$SYS/broker/messages/sent"]
   client_id = "helios-telegraf-sys"
   data_format = "value"
@@ -127,7 +146,7 @@ cat >/etc/telegraf/telegraf.conf <<'EOF'
   token = "${INFLUX_TOKEN}"
   organization = "mise"
   bucket = "senzory"
-  namepass = ["skafandr", "stav", "senzory", "senzory_json"]
+  namepass = ["skafandr", "helma", "stav", "senzory", "senzory_json"]
 
 [[outputs.influxdb_v2]]
   urls = ["http://127.0.0.1:8086"]
@@ -279,6 +298,18 @@ providers:
 EOF
 chown root:grafana /etc/grafana/provisioning/dashboards/helios.yaml
 # port 80 bez roota
+# Telegraf se po výpadku brokeru (restart Langary) zkouší připojit pořád znovu
+install -d /etc/systemd/system/telegraf.service.d
+cat >/etc/systemd/system/telegraf.service.d/override.conf <<'EOF'
+[Unit]
+StartLimitIntervalSec=0
+
+[Service]
+Restart=always
+RestartSec=10
+EOF
+systemctl daemon-reload
+
 install -d /etc/systemd/system/grafana-server.service.d
 cat >/etc/systemd/system/grafana-server.service.d/override.conf <<'EOF'
 [Service]

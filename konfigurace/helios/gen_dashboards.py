@@ -61,7 +61,7 @@ def ovr(name, **props):
             "properties": [{"id": k, "value": v} for k, v in props.items()]}
 
 
-# Hodnoty skafandru (pole "h" v mise/skafandr/<id>/stav). Meze odpovídají "meze" z mise/skafandr/<id>/info
+# Hodnoty skafandru (pole "h" v skafandr/<id>/pocitac/stav). Meze odpovídají "meze" z skafandr/<id>/pocitac/info
 # ve tvaru [nízká varování, nízká kritická, vysoká varování, vysoká kritická].
 HODNOTY = [
     ("h_kyslik", "Kyslík", "percent", 0, th(("red", None), ("orange", 15), ("green", 30))),
@@ -121,11 +121,11 @@ def q_graf(fields):
 Q_SPOJENI = '''import "strings"
 from(bucket: "senzory")
   |> range(start: -30d)
-  |> filter(fn: (r) => r._measurement == "stav" and r.topic != "rover/state")
+  |> filter(fn: (r) => r._measurement == "stav" and r.topic != "rover/state" and r.topic != "rover/control/active")
   |> last()
   |> map(fn: (r) => ({_time: r._time, _value: r._value,
       nazev: if r.topic == "rover/online" then "Rover"
-        else if strings.hasPrefix(v: r.topic, prefix: "mise/skafandr/") then "Skafandr " + strings.split(v: r.topic, t: "/")[2]
+        else if strings.hasPrefix(v: r.topic, prefix: "skafandr/") then "Skafandr " + strings.split(v: r.topic, t: "/")[1]
         else if strings.hasPrefix(v: r.topic, prefix: "rover/control/") then "Ovladač roveru – " + strings.split(v: r.topic, t: "/")[2]
         else r.topic}))
   |> group(columns: ["nazev"])
@@ -296,10 +296,11 @@ dostupnost = dash("dostupnost-site", "Ostrovní síť – dostupnost", [
 # ------------------------------------------------------------------ MQTT + toky dat
 Q_FRESH = '''from(bucket: "senzory")
   |> range(start: -7d)
-  |> filter(fn: (r) => (r._measurement == "skafandr" and r._field == "uptime_s")
+  |> filter(fn: (r) => ((r._measurement == "skafandr" or r._measurement == "helma") and r._field == "uptime_s")
       or r._measurement == "senzory" or r._measurement == "senzory_json")
   |> last()
   |> map(fn: (r) => ({zdroj: (if r._measurement == "skafandr" then "skafandr " + r.id
+                              else if r._measurement == "helma" then "helma " + r.id
                               else if r._measurement == "senzory" then r.misto + " · " + r.velicina
                               else r.misto + " · " + r._field),
                       "naposledy": r._time,

@@ -59,7 +59,7 @@
             "type": "influxdb",
             "uid": "influx-senzory"
           },
-          "query": "import \"strings\"\nfrom(bucket: \"senzory\")\n  |> range(start: -30d)\n  |> filter(fn: (r) => r._measurement == \"stav\" and r.topic != \"rover/state\")\n  |> last()\n  |> map(fn: (r) => ({_time: r._time, _value: r._value,\n      nazev: if r.topic == \"rover/online\" then \"Rover\"\n        else if strings.hasPrefix(v: r.topic, prefix: \"mise/skafandr/\") then \"Skafandr \" + strings.split(v: r.topic, t: \"/\")[2]\n        else if strings.hasPrefix(v: r.topic, prefix: \"rover/control/\") then \"Ovladač roveru – \" + strings.split(v: r.topic, t: \"/\")[2]\n        else r.topic}))\n  |> group(columns: [\"nazev\"])\n  |> sort(columns: [\"nazev\"])"
+          "query": "import \"strings\"\nfrom(bucket: \"senzory\")\n  |> range(start: -30d)\n  |> filter(fn: (r) => r._measurement == \"stav\" and r.topic != \"rover/state\" and r.topic != \"rover/control/active\")\n  |> last()\n  |> map(fn: (r) => ({_time: r._time, _value: r._value,\n      nazev: if r.topic == \"rover/online\" then \"Rover\"\n        else if strings.hasPrefix(v: r.topic, prefix: \"skafandr/\") then \"Skafandr \" + strings.split(v: r.topic, t: \"/\")[1]\n        else if strings.hasPrefix(v: r.topic, prefix: \"rover/control/\") then \"Ovladač roveru – \" + strings.split(v: r.topic, t: \"/\")[2]\n        else r.topic}))\n  |> group(columns: [\"nazev\"])\n  |> sort(columns: [\"nazev\"])"
         }
       ],
       "fieldConfig": {

@@ -42,4 +42,5 @@ Proxmox, OPNsense a SSH **nejsou** přes internet dostupné. Původní WireGuard
 
 ## Známé problémy
 
+- **Tailscale mezi Novou a VPS nejede napřímo, ale přes relay DERP ve Frankfurtu** (`tailscale status` na Nově ukazuje u `caddy-vrane` *relay "fra"*). Relay má omezenou propustnost, takže kamery a stahování souborů zvenku jsou pomalé. Příčina: OPNsense při odchodu do internetu mění zdrojový port (`tailscale netcheck` hlásí *MappingVariesByDestIP: true*). Oprava: v OPNsense *Firewall → NAT → Outbound* přepnout na *Hybrid* a přidat pravidlo pro zdroj `10.20.0.254`, UDP, se zaškrtnutým **Static port**. Pak na Nově `tailscale ping caddy-vrane` musí ukázat *via <adresa>* místo *via DERP*.
 - Nova je v osobním tailnetu správce spolu s dalšími zařízeními. Doporučení: v Tailscale ACL povolit VPS jen port 80 Novy.
