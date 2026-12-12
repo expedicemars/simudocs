@@ -1,0 +1,5 @@
+discord.py>=2.4
+ollama>=0.6
+pypdf>=5.0
+# jen pro LLM_BACKEND=claude:
+anthropic>=1.0
