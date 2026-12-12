@@ -29,6 +29,10 @@ Přihlašovací údaje pro VPS má správce. *(hesla sem nepiš)*
 
 Přihlášení je jednoduché okno prohlížeče se jménem a heslem (HTTP Basic). Otevři web v běžném prohlížeči (Chrome, Firefox, Safari). Prohlížeče zabudované v jiných aplikacích okno často neukážou a zobrazí jen prázdnou stránku.
 
+- Chat (ISSEM) používá Socket.io. Proxy na VPS musí propouštět WebSocket i s Basic Auth, jinak se nové zprávy zvenku neukážou bez ručního obnovení stránky (na EM26 se to muselo opravit).
+- Filebrowser se zvenku ptá na heslo **dvakrát**: nejdřív VPS, pak sám Filebrowser.
+- U kamer zvenku používej kvalitu **Nízká**, ať nebereš kapacitu skafandrům.
+
 ## Co musí fungovat
 
 1. Internet v simulátoru (OPNsense → `WAN_GW` online).

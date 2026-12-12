@@ -10,6 +10,9 @@ Dokumentace techniky simulátoru letu na Mars pro řízení letu: jak simulátor
 - :material-server-network: **[Infrastruktura](infrastruktura/index.md)**  
   Co v síti běží a jak je to nastavené.
 
+- :material-rocket-launch: **[Provoz simulace](provoz/index.md)**  
+  [Checklist před simulací](provoz/pred-simulaci.md), hlídky, poplachy a EVA.
+
 - :material-help-circle: **[Co dělat, když…](co-delat-kdyz/index.md)**  
   Proklikávací průvodce při problémech.
 

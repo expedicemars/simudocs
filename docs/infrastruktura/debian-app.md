@@ -19,7 +19,7 @@ Langara je aplikační server (Debian 12, TurnKey Linux), virtuální stroj **10
 |---|---|---|---|---|
 | **Velitelství skafandrů** – MQTT broker (Mosquitto 2.0.20) | `/root/skafandry/pocitac/velitelstvi` | `1883` (MQTT), `9001` (WebSocket) | – | komunikace skafandrů, roveru a ovladačů; z něj bere data [Grafana](helios.md) |
 | **Velitelství skafandrů** – webové rozhraní (nginx) | tamtéž | `8080` | <http://10.20.0.11:8080> | přehled a ovládání skafandrů, scénáře poruch, alarmy, OTA aktualizace firmware |
-| **Chat** (simuchat-flask) | `/root/simuchat-flask` | `8000` | `chat.emmc` | chat posádky s velitelstvím |
+| **ISSEM** – simulační systém s chatem (simuchat-flask) | `/root/simuchat-flask` | `8000` | `chat.emmc` | chat, dokumentace, ECLSS, poplachy, viz [níže](#issem) |
 | **Kamery – živý obraz** (go2rtc + nginx) | `/root/kamery` | `8090` (web), `8555` (WebRTC) | `kamery.emmc` | dvě kamery naživo s přepínáním kvality, viz [níže](#kamery-zivy-obraz) |
 | ~~Kamery – ZoneMinder~~ (**zastaveno**) | `/root/zoneminder` | (`80`) | – | starý záznam kamer, vypnutý 7. 12. 2026, data zůstala v `/root/zoneminder/zm` |
 | **Soubory** (Filebrowser) | `/root/filebrowser` | `8087` | `files.emmc` | sdílené složky z Centauri přes web |
@@ -43,6 +43,28 @@ Weby `*.emmc` vedou přes [Novu](nova.md). Zdrojové kódy jsou v repozitáříc
 | `mise/skafandr/<id>/…` | **starý formát** (firmware 0.4), už se neposílá, zůstaly jen uložené zprávy |
 
 Popis protokolu je v repozitáři skafandrů: `dokumentace/mqtt-protokol.md`.
+
+### ISSEM
+
+ISSEM (integrovaný simulační systém) nahradil na EM26 původně oddělené nástroje, včetně ECLSS z původní aplikace v Javě. Běží v Dockeru ve složce `/root/simuchat-flask`.
+
+| Modul pro posádku | K čemu |
+|---|---|
+| M1 Dokumentace | dokumenty pro posádku |
+| M2 Chat | chat s EMMC |
+| M3 Blízká tělesa | asteroidy |
+| M4 ECLSS | telemetrie podpory života a terminál pro opravy, příkazy viz [Poplachy a EVA](../provoz/poplachy-eva.md#eclss) |
+| M5 Soubory | sdílené složky (`files.emmc`) |
+
+- **Orgové** se přihlásí na <http://chat.emmc/admin>: vyberou jméno a zadají heslo orgů (zná ho správce). V adminu jsou moduly *Grafana*, *Kamery*, *Admin sekce* a *Soubory*. Admin sekce sama vyvolává poruchy (asi 3 za hodinu) a jde v ní zadávat ruční poruchy.
+- Moduly jde zapínat a vypínat. Na malou simulaci stačí Chat, Soubory a Dokumentace.
+- Konfigurace z EM26: `port: 8000`, `prodleva: 60`, `last_n: 200`, `zobrazaovani_pripojeni_adminu: true`.
+
+### Mumble (hlas)
+
+- Server `10.20.0.11:64738`. Skafandry i základna musí být ve stejném kanálu **EVA**.
+- Na noteboocích EMMC a posádky se používá `MumblePortable`. Nainstaluj ho **před simulací** (na EM26 se instaloval až během poplachu).
+- Na základně se klient pouští na PC se sluchátky, hlasitost jednotlivých skafandrů jde zvýšit pravým tlačítkem na uživatele.
 
 ### Soubory (Filebrowser)
 
@@ -120,3 +142,5 @@ mosquitto_sub -h 10.20.0.11 -t 'skafandr/#' -t 'rover/#' -v
 - Kamery se nenahrávají. ZoneMinder, který nahrával, je zastavený a nový web ukazuje jen živý obraz.
 - Filebrowser používá obraz `latest`, takže se při novém stažení můžou nečekaně aktualizovat.
 - Testovací ovladač roveru (`experimenty/ovladac`) má zatím smyšlenou adresu MQTT serveru (`192.168.50.10`). Skutečný je `10.20.0.11:1883`.
+- ISSEM (EM26): Grafana a Soubory v adminu nefungovaly spolehlivě a po přihlášení do `/admin` nešlo přepnout do ostatních částí.
+- ISSEM (EM26): dokud běží poplach, posádka nemá přístup k ECLSS a nemůže opravit poruchy.

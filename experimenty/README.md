@@ -49,6 +49,9 @@ Datasheety součástek: [../datasheets-experimenty/](../datasheets-experimenty/R
 
 ## Před simulací je potřeba ještě
 
+- **Znovu sestavit návody (`./zdroje/build.sh`).** Po EM26 (12/2026) jsou ve zdrojích doplněné věci, které posádce chyběly: Rover – příklad poslední vůle v `client.connect()`, `WiFi.h` místo `ESP8266WiFi.h`, tipy k nahrávání (BOOT + RST, port COM, pomalý překlad, 115200, USBasp, multimetr). Zavlažování – vzorec pro rychlost a dobu chodu krokového motoru. PDF a DOCX zatím odpovídají stavu před EM26.
+- Poučení z EM26 k roveru (vadné SD moduly, nefunkční I²C, chybějící multimetr a Hallův senzor) jsou v dokumentaci v *Provoz simulace → Co zlepšit (po EM26)*.
+
 - **Programy:** programy pro **Arduino Uno i ESP32-S3 si účastníci píšou sami** (Uno podle kapitoly 3, piny a knihovny v tabulce; ESP32-S3 podle kapitoly Ovládání, MQTT: `rover/cmd`, `rover/online`, `rover/state`, piny GPIO4–7). Program zavlažování přepsat na piny podle tabulky v návodu a omezit PWM čerpadel.
 - **Doplnit skutečné údaje WiFi a jméno a heslo pro MQTT.** Adresa serveru je už skutečná (10.20.0.11:1883), zbytek je vymyšlený: v návodu (`zdroje/rover.py`, Ovládání), ve výchozím `ovladac.json` (`ovladac/main.go`), v záložním programu `rover_esp32/rover_esp32/rover_esp32.ino` a ve výchozích hodnotách mostu (`rover_esp32/most/main.go`).
 - Ovladače ve skafandrech musí dodržovat stejný protokol jako testovací ovladač (viz [ovladac/README.md](ovladac/README.md)).

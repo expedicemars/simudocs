@@ -157,7 +157,11 @@ d.para("Program pro ESP32-S3 napíšete sami. Musí splňovat tato pravidla:")
 d.bullets([
     "Připojte se k WiFi a k MQTT serveru se jménem a heslem z tab. " + str(d.tab_no - 2) + ". Při připojení nastavte **poslední vůli** "
     "(last will): téma rover/online, obsah offline, retained. Server ji odešle sám, když se rover nečekaně odpojí. "
-    "Knihovna PubSubClient to umí přímo ve funkci connect().",
+    "Knihovna PubSubClient to umí přímo ve funkci connect(): "
+    "client.connect(\"rover\", jmeno, heslo, \"rover/online\", 0, true, \"offline\") – parametry jsou id klienta, "
+    "jméno, heslo, téma poslední vůle, QoS, retained a obsah zprávy.",
+    "Pro WiFi na ESP32-S3 použijte #include <WiFi.h>. Příklady z internetu často obsahují #include <ESP8266WiFi.h>, "
+    "který je pro jiný čip a na ESP32-S3 se nepřeloží.",
     "Hned po připojení pošlete do tématu **rover/online** zprávu online (retained) a přihlaste se k odběru tématu "
     "**rover/cmd**.",
     "Po každé změně pohybu pošlete do tématu **rover/state** (retained) slovo podle toho, co rover právě dělá "
@@ -263,6 +267,19 @@ d.para("Programy nahrajete z notebooku přes USB kabel ve vývojovém prostřed�
        "nainstalujete ve Správci knihoven (Library Manager). Pro ESP32-S3 musí být v Arduino IDE nainstalovaná podpora "
        "desek „esp32“ od firmy Espressif a vybraná deska „ESP32S3 Dev Module“. Naměřené hodnoty můžete sledovat v okně "
        "sériové konzole (Serial Monitor). Při oživování postupujte postupně a rozchoďte nejdřív každý senzor zvlášť.")
+d.para("Tipy k nahrávání programů:")
+d.bullets([
+    "**ESP32-S3 má dva USB konektory** (označené USB a COM). Nahrávejte přes konektor **COM**. Když se v Arduino IDE "
+    "neobjeví port nebo nahrávání skončí chybou, přepněte desku do režimu nahrávání: podržte tlačítko **BOOT**, "
+    "krátce stiskněte **RST** a pusťte BOOT. Po nahrání stiskněte RST, aby se program spustil.",
+    "**Překlad programu pro ESP32-S3 trvá dlouho** (i několik minut). Nepřerušujte ho, Arduino IDE nezamrzlo.",
+    "V sériové konzoli nastavte stejnou rychlost, jakou máte v programu v Serial.begin(), doporučujeme **115200**. "
+    "Jinak uvidíte jen nesmyslné znaky.",
+    "Když se Arduino Uno nedá naprogramovat přes USB (port se neobjeví nebo nahrávání selže), řekněte si EMMC "
+    "o programátor **USBasp** a nahrajte program přes něj (v Arduino IDE *Nástroje → Programátor → USBasp* "
+    "a *Nahrát pomocí programátoru*).",
+    "Napětí ověřujte **multimetrem** z robobedny, než cokoli připojíte k mikrokontrolérům (zejména 12 V z modulu USB-C PD).",
+])
 
 d.h(2, "Program pro Arduino Uno")
 d.para("**Program pro Arduino Uno si také vytvoříte sami.** Program má v pravidelném intervalu (např. každé 2 s) "

@@ -16,7 +16,14 @@ Projdi body odshora. U každého je odkaz, co dělat, když nesedí.
 - [ ] Otevře se <http://chat.emmc> → jinak [Web (chat, kamery, soubory) nejde](co-delat-kdyz/nova.md)
 - [ ] Tablet posádky dostane adresu `10.30.0.…` a otevře chat → jinak [Síť posádky](co-delat-kdyz/posadka.md)
 
+- [ ] Na tabletu posádky **nejde** internet (např. <https://www.seznam.cz>), ale jde <http://kamery.emmc> → jinak [OPNsense – firewall](infrastruktura/opnsense.md#firewall-co-kdo-smi)
+- [ ] Ping z velitelství na `10.20.0.11` je pod 100 ms → jinak [Síť je pomalá](co-delat-kdyz/sit-pomala.md)
+
 ## Mise
+
+- [ ] V ISSEM (<http://chat.emmc>) jsou zapnuté potřebné moduly a jde přihlášení do `/admin`
+- [ ] Na <http://kamery.emmc> jsou vidět obě kamery
+- [ ] Mumble na `10.20.0.11:64738` (kanál EVA) – základna slyší skafandr a skafandr základnu
 
 - [ ] V Grafaně, dashboard **Přehled mise**, jsou zapnuté skafandry **ONLINE** a ukazují hodnoty → jinak [Skafandr nemá spojení](co-delat-kdyz/skafandry.md)
 - [ ] Rover je **ONLINE** a reaguje na testovací ovladač → jinak [Rover nejede](co-delat-kdyz/rover.md)

@@ -16,6 +16,7 @@ Klikej podle odpovědí. Každá stránka řekne, co zkontrolovat a co udělat.
 [Web nejde (chat, kamery, soubory)](nova.md){ .md-button }
 [Weby zvenku nejdou (*.emmc.krausj.cz)](weby-zvenku.md){ .md-button }
 [Tablety a kamery posádky](posadka.md){ .md-button }
+[Síť je pomalá / kamery sekají](sit-pomala.md){ .md-button }
 [Vzdálený přístup (VPN)](vpn.md){ .md-button }
 
 !!! info "Pomůcky"

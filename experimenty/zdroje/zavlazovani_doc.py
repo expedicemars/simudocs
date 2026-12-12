@@ -223,6 +223,9 @@ d.para("Máte k dispozici jeden bipolární krokový motor na napětí 12 V s od
 d.para("Počet pulzů, které pošlete do driveru pro jednu otáčku, je potřeba vynásobit počtem mikrokroků. Chcete-li "
        "například, aby se motor otočil přesně o půl otáčky, musí fyzicky vykonat 100 kroků. Při nastavení 16 mikrokroků "
        "je tedy potřeba do driveru poslat 1 600 pulzů.")
+d.para("Z toho spočítáte i rychlost a dobu chodu motoru: **otáčky za sekundu = frekvence pulzů / (200 × počet "
+       "mikrokroků na krok)** a **doba chodu = počet pulzů / frekvence pulzů**. Například při 16 mikrokrocích "
+       "a 1 600 pulzech za sekundu se motor otočí jednou za sekundu.")
 d.para("K dispozici máte driver DRV8825 s chladičem na čipu. Neděste se – motorem tečou "
        "poměrně velké proudy okolo 1 A a jejich spínání hlavní čip zahřívá. Motor se podle zatížení může zahřát na "
        "30–60 °C, driver běžně na 40–70 °C.")
