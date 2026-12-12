@@ -361,6 +361,17 @@ func loadConfig(path string) (Config, error) {
 	if err := json.Unmarshal(b, &cfg); err != nil {
 		return cfg, fmt.Errorf("chyba v %s: %w", path, err)
 	}
+	// starší verze zapisovala do ovladac.json vymyšlenou adresu; nahradit skutečným serverem EMMC
+	if cfg.Broker == "" || cfg.Broker == "192.168.50.10" {
+		cfg.Broker = defaultConfig().Broker
+		var raw map[string]any
+		if json.Unmarshal(b, &raw) == nil {
+			raw["broker"] = cfg.Broker
+			if out, err := json.MarshalIndent(raw, "", "  "); err == nil && os.WriteFile(path, out, 0o644) == nil {
+				log.Printf("V %s opravena adresa serveru na %s.", path, cfg.Broker)
+			}
+		}
+	}
 	if cfg.Prefix == "" {
 		cfg.Prefix = "rover"
 	}

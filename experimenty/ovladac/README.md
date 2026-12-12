@@ -24,6 +24,9 @@ MQTT serveru:
 }
 ```
 
+Starší verze zapisovala do `ovladac.json` vymyšlenou adresu `192.168.50.10`. Nová verze ji při spuštění
+sama přepíše na `10.20.0.11`. Jinou adresu, kterou do souboru zapíšete sami, nechá beze změny.
+
 Hodnoty jsou zatím vymyšlené. Skutečné se musí změnit i v návodu (`zdroje/rover.py`, kapitola Ovládání).
 
 ## MQTT zprávy
